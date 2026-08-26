@@ -68,6 +68,7 @@ services:
       GATEWAY_URL: http://gateway:5000
       PLATFORM_HOST: app.localhost
       API_HOST: api.localhost
+      GRAFANA_URL: ${GRAFANA_URL:-http://localhost:3000}
       CADDY_PORT: "8080"
       ACTION_CABLE_URL: ws://app.localhost:8080/cable
       INTERNAL_API_TOKEN: ${INTERNAL_API_TOKEN:-dev-internal-token}
@@ -84,10 +85,13 @@ services:
     ports:
       - "4000:4000"
 
+  # Optional Google Chrome in images: INSTALL_PLAYWRIGHT_CHROME=true docker compose build agent-worker gateway
   agent-worker:
     build:
       context: ./services/agent
       dockerfile: Dockerfile
+      args:
+        INSTALL_PLAYWRIGHT_CHROME: ${INSTALL_PLAYWRIGHT_CHROME:-false}
     command: python -m agent.consumer
     volumes:
       - ./services/agent:/app
@@ -102,6 +106,7 @@ services:
       OPENAI_API_KEY: ${OPENAI_API_KEY:-}
       ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
       TARGET_NETWORK: ${TARGET_NETWORK:-host.docker.internal}
+      BROWSER_CHANNEL: ${BROWSER_CHANNEL:-chromium}
     depends_on:
       postgres:
         condition: service_healthy
@@ -114,6 +119,8 @@ services:
     build:
       context: ./gateway
       dockerfile: Dockerfile
+      args:
+        INSTALL_PLAYWRIGHT_CHROME: ${INSTALL_PLAYWRIGHT_CHROME:-false}
     command: uvicorn main:app --host 0.0.0.0 --port 5000 --reload
     volumes:
       - ./gateway:/app
@@ -125,6 +132,7 @@ services:
       PLATFORM_URL: http://platform:4000
       API_HOST: api.localhost
       STORAGE_PATH: /storage
+      BROWSER_CHANNEL: ${BROWSER_CHANNEL:-chromium}
     depends_on:
       postgres:
         condition: service_healthy
@@ -150,7 +158,61 @@ services:
       - platform
       - gateway
 
+  dozzle:
+    profiles: ["observability"]
+    image: amir20/dozzle:latest
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+    ports:
+      - "9999:8080"
+
+  loki:
+    profiles: ["observability"]
+    image: grafana/loki:3.0.0
+    command: -config.file=/etc/loki/loki-config.yml
+    volumes:
+      - ./observability/loki/loki-config.yml:/etc/loki/loki-config.yml:ro
+      - loki_data:/loki
+
+  promtail:
+    profiles: ["observability"]
+    image: grafana/promtail:3.0.0
+    volumes:
+      - ./observability/promtail/promtail-config.yml:/etc/promtail/config.yml:ro
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+    command: -config.file=/etc/promtail/config.yml
+    depends_on:
+      - loki
+
+  prometheus:
+    profiles: ["observability"]
+    image: prom/prometheus:v2.54.1
+    volumes:
+      - ./observability/prometheus/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+    ports:
+      - "9090:9090"
+    depends_on:
+      - gateway
+
+  grafana:
+    profiles: ["observability"]
+    image: grafana/grafana:11.2.0
+    environment:
+      GF_SECURITY_ADMIN_USER: admin
+      GF_SECURITY_ADMIN_PASSWORD: harness-dev
+      GF_USERS_ALLOW_SIGN_UP: "false"
+    volumes:
+      - ./observability/grafana/provisioning:/etc/grafana/provisioning:ro
+      - grafana_data:/var/lib/grafana
+    ports:
+      - "3000:3000"
+    depends_on:
+      - loki
+      - prometheus
+
 volumes:
   postgres_data:
   platform_bundle:
   harness_storage:
+  loki_data:
+  grafana_data:

@@ -11,14 +11,18 @@ from typing import Any
 import redis
 from fastapi import Body, FastAPI, Header, HTTPException, Request
 from fastapi.openapi.docs import get_swagger_ui_html
-from fastapi.responses import JSONResponse
+from fastapi.responses import JSONResponse, PlainTextResponse
 from kafka import KafkaConsumer
 
 from access_log import log_access_request
 from browser_adapter import login_target, resolve_target_session
 from config_loader import get_target, invalidate_cache
 from errors import TargetValidationError
+from logging_config import configure_logging
+from metrics import record_request, render_metrics
 from operation_executor import execute_operation
+
+configure_logging()
 
 app = FastAPI(title="PhD Discovery API Gateway", docs_url=None)
 redis_client = redis.from_url(os.environ.get("REDIS_URL", "redis://localhost:6379/1"))
@@ -26,7 +30,12 @@ redis_client = redis.from_url(os.environ.get("REDIS_URL", "redis://localhost:637
 
 @app.middleware("http")
 async def access_log_middleware(request: Request, call_next):
-    return await log_access_request(request, call_next)
+    if request.url.path == "/metrics":
+        return await call_next(request)
+    started = time.time()
+    response = await log_access_request(request, call_next)
+    record_request(status_code=response.status_code, duration_seconds=time.time() - started)
+    return response
 
 
 def rate_limit(key: str, limit: int = 60, window: int = 60):
@@ -81,6 +90,11 @@ if os.environ.get("KAFKA_RELOAD_ENABLED", "true").lower() not in ("0", "false", 
 @app.get("/health")
 def health():
     return {"status": "ok"}
+
+
+@app.get("/metrics")
+def metrics():
+    return PlainTextResponse(render_metrics(), media_type="text/plain; version=0.0.4")
 
 
 @app.get("/{slug}/docs")

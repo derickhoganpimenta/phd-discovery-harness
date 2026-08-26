@@ -36,10 +36,21 @@ def fetch_discovery_run(session: Session, run_id: int) -> dict | None:
             SELECT dr.id, dr.target_system_id, dr.exploration_level, dr.status,
                    ts.slug, ts.normalized_url, ts.target_login_email, ts.target_login_password,
                    ts.target_login_url, ts.access_mode, ts.context_prompt, ts.allow_temp_record_probing,
-                   ts.name AS target_name, u.email AS owner_email
+                   ts.name AS target_name, ts.browser_channel, ts.discovery_mode, ts.llm_inference_enabled,
+                   ts.llm_model_override, ts.max_list_pages_override, ts.target_forward_headers_json,
+                   ts.ui_surface_hint,
+                   u.email AS owner_email,
+                   ast.llm_provider AS agent_llm_provider,
+                   ast.llm_model AS agent_llm_model,
+                   ast.llm_api_key AS agent_llm_api_key,
+                   ast.llm_api_base AS agent_llm_api_base,
+                   ast.default_discovery_mode AS agent_default_discovery_mode,
+                   ast.default_max_list_pages AS agent_default_max_list_pages,
+                   ast.default_max_agent_steps AS agent_default_max_agent_steps
             FROM discovery_runs dr
             JOIN target_systems ts ON ts.id = dr.target_system_id
             JOIN users u ON u.id = ts.owner_id
+            LEFT JOIN agent_settings ast ON ast.user_id = u.id
             WHERE dr.id = :id
         """),
         {"id": run_id},

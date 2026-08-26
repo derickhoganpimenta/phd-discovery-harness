@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>SPA Demo — Members</title>
+  <style>
+    body { font-family: system-ui, sans-serif; margin: 2rem; }
+    table { border-collapse: collapse; width: 100%; }
+    th, td { border: 1px solid #ccc; padding: 0.5rem; text-align: left; }
+    nav a { margin-right: 1rem; }
+  </style>
+</head>
+<body>
+  <nav>
+    <a href="/">Home</a>
+    <a href="/members">Members</a>
+    <a href="/members/new">New member</a>
+  </nav>
+  <div id="app"><p>Loading…</p></div>
+  <script>
+    const path = location.pathname;
+    const app = document.getElementById('app');
+
+    async function renderMembers() {
+      const res = await fetch('/api/members.json');
+      const data = await res.json();
+      const rows = data.members.map(m => `
+        <tr data-testid="list-row">
+          <td><a href="/members/${m.id}">${m.name}</a></td>
+          <td>${m.email}</td>
+        </tr>`).join('');
+      app.innerHTML = `<h1>Members</h1>
+        <table><thead><tr><th>Name</th><th>Email</th></tr></thead><tbody>${rows}</tbody></table>`;
+    }
+
+    if (path === '/' || path === '') {
+      app.innerHTML = '<h1>SPA Demo Target</h1><p>Next.js-style client fetch to /api/members.json</p>';
+    } else if (path === '/members') {
+      renderMembers();
+    } else if (path === '/members/new') {
+      app.innerHTML = `<h1>New member</h1>
+        <form id="create-form">
+          <label>Name <input name="member.name" required /></label>
+          <label>Email <input name="member.email" type="email" required /></label>
+          <button type="submit">Create</button>
+        </form>`;
+      document.getElementById('create-form').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const fd = new FormData(e.target);
+        await fetch('/api/members.json', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ name: fd.get('member.name'), email: fd.get('member.email') })
+        });
+        location.href = '/members';
+      });
+    } else if (path.startsWith('/members/')) {
+      app.innerHTML = '<h1>Member detail</h1><p>Member profile page.</p>';
+    } else {
+      app.innerHTML = '<h1>Not found</h1>';
+    }
+  </script>
+</body>
+</html>

@@ -149,7 +149,9 @@ class TargetSystemsController < ApplicationController
     params.require(:target_system).permit(
       :name, :normalized_url, :slug, :target_login_email, :target_login_password, :target_login_url,
       :context_prompt, :access_mode, :require_platform_api_key, :allow_temp_record_probing,
-      :api_host_mode, :custom_api_host, :custom_api_path_prefix
+      :api_host_mode, :custom_api_host, :custom_api_path_prefix,
+      :browser_channel, :discovery_mode, :llm_inference_enabled, :llm_model_override,
+      :max_list_pages_override, :ui_surface_hint, :target_forward_headers_json
     )
   end
 
@@ -158,6 +160,9 @@ class TargetSystemsController < ApplicationController
     permitted[:target_login_password] = nil if permitted[:target_login_password].blank?
     permitted[:target_login_email] = nil if permitted[:target_login_email].blank?
     permitted[:target_login_url] = nil if permitted[:target_login_url].blank?
+    permitted[:discovery_mode] = nil if permitted[:discovery_mode].blank?
+    permitted[:llm_model_override] = permitted[:llm_model_override].presence
+    permitted[:max_list_pages_override] = permitted[:max_list_pages_override].presence
     permitted
   end
 end

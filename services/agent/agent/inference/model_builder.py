@@ -3,15 +3,50 @@
 from __future__ import annotations
 
 import json
+import logging
 import os
 
-from agent.inference.catalog import ENTITIES, OPERATIONS
+from agent.explorer.network_api_inferencer import (
+    collect_network_entries,
+    infer_operations_from_network,
+    merge_network_operations,
+)
+
+logger = logging.getLogger(__name__)
+
+CATALOG_TRANSITIONS = [
+    {"entity": "Membership", "from": "active", "action": "membership.suspend", "to": "suspended"},
+    {"entity": "Membership", "from": "suspended", "action": "membership.reactivate", "to": "active"},
+    {"entity": "Membership", "from": "active", "action": "membership.cancel", "to": "cancelled"},
+    {"entity": "ClassSession", "from": "scheduled", "action": "class_session.cancel", "to": "cancelled"},
+    {"entity": "Enrollment", "from": "confirmed", "action": "enrollment.cancel", "to": "cancelled"},
+]
 
 
-def infer_model(observations: list[dict], context_prompt: str | None) -> dict:
+def infer_model(
+    observations: list[dict],
+    context_prompt: str | None,
+    llm_config=None,
+    *,
+    discovery_mode: str = "heuristic",
+) -> dict:
     """Heuristic inference; uses LiteLLM when API key is configured."""
-    api_key = os.environ.get("OPENAI_API_KEY") or os.environ.get("ANTHROPIC_API_KEY")
-    if api_key:
+    if discovery_mode == "scripted":
+        return _catalog_model(context_prompt, observations, source="catalog")
+
+    api_key = None
+    model_name = os.environ.get("LLM_MODEL", "gpt-4o-mini")
+    api_base = None
+
+    if llm_config:
+        api_key = llm_config.api_key
+        model_name = llm_config.model
+        api_base = llm_config.api_base
+    else:
+        api_key = os.environ.get("OPENAI_API_KEY") or os.environ.get("ANTHROPIC_API_KEY")
+
+    use_llm = discovery_mode in ("llm", "agent") and api_key
+    if use_llm:
         try:
             import litellm
 
@@ -20,35 +55,137 @@ def infer_model(observations: list[dict], context_prompt: str | None) -> dict:
                 "observations": observations,
                 "instruction": "Infer entities and normalized operations from UI observations. Return JSON with keys entities, operations.",
             }
-            response = litellm.completion(
-                model=os.environ.get("LLM_MODEL", "gpt-4o-mini"),
-                messages=[{"role": "user", "content": json.dumps(prompt)}],
-                response_format={"type": "json_object"},
-            )
+            completion_kwargs = {
+                "model": model_name,
+                "messages": [{"role": "user", "content": json.dumps(prompt)}],
+                "response_format": {"type": "json_object"},
+                "api_key": api_key,
+                "temperature": 0,
+            }
+            if api_base:
+                completion_kwargs["api_base"] = api_base
+            response = litellm.completion(**completion_kwargs)
             content = response.choices[0].message.content
-            return json.loads(content)
-        except Exception:
-            pass
+            parsed = json.loads(content)
+            parsed["source"] = "llm"
+            parsed["llm_model"] = model_name
+            parsed["transitions"] = merge_catalog_transitions(
+                build_transitions(observations),
+                CATALOG_TRANSITIONS,
+            )
+            _apply_probe_hints(parsed.get("operations", []), observations)
+            _apply_list_hints(parsed.get("operations", []), observations)
+            parsed["operations"] = _apply_network_discovery(parsed.get("operations", []), observations)
+            return parsed
+        except Exception as exc:
+            logger.warning("LLM inference failed, falling back to heuristic: %s", exc)
 
-    operations = [dict(op) for op in OPERATIONS]
+    if discovery_mode == "agent":
+        operations = _operations_from_observations(observations)
+        source = "agent"
+    else:
+        operations = [dict(op) for op in OPERATIONS]
+        source = "heuristic"
+
     _apply_probe_hints(operations, observations)
     _apply_list_hints(operations, observations)
+    operations = _apply_network_discovery(operations, observations)
 
     visited = {obs.get("action", {}).get("target") for obs in observations if obs.get("action")}
-    if visited:
+    probed_ops = {obs.get("action", {}).get("operation") for obs in observations if obs.get("action", {}).get("type") == "form_probe"}
+    if visited and discovery_mode != "agent":
         filtered = []
         for op in operations:
             root = op["path"].split("/")[1].split("{")[0].rstrip("s")
-            if any(v and root in v.strip("/") for v in visited):
+            if any(v and root in str(v).strip("/") for v in visited):
+                filtered.append(op)
+            elif op["name"] in probed_ops:
                 filtered.append(op)
         operations = filtered or operations
 
     return {
         "entities": ENTITIES,
         "operations": operations,
-        "source": "heuristic",
+        "source": source,
         "context_prompt": context_prompt,
+        "transitions": merge_catalog_transitions(build_transitions(observations), CATALOG_TRANSITIONS),
     }
+
+
+def _catalog_model(context_prompt, observations, source="catalog") -> dict:
+    operations = [dict(op) for op in OPERATIONS]
+    _apply_probe_hints(operations, observations)
+    _apply_list_hints(operations, observations)
+    operations = _apply_network_discovery(operations, observations)
+    return {
+        "entities": ENTITIES,
+        "operations": operations,
+        "source": source,
+        "context_prompt": context_prompt,
+        "transitions": CATALOG_TRANSITIONS,
+    }
+
+
+def _operations_from_observations(observations: list[dict]) -> list[dict]:
+    network_ops: list[dict] = []
+    for obs in observations:
+        list_state = (obs.get("state") or {}).get("list") or {}
+        for op in list_state.get("network_operations") or []:
+            network_ops.append(dict(op))
+
+    if network_ops:
+        return network_ops
+
+    by_name = {op["name"]: dict(op) for op in OPERATIONS}
+    discovered = set()
+
+    for obs in observations:
+        action = obs.get("action", {})
+        if action.get("type") == "form_probe" and action.get("operation"):
+            discovered.add(action["operation"])
+        if action.get("type") == "workflow" and action.get("operation"):
+            discovered.add(action["operation"])
+        if action.get("type") == "navigate" and action.get("target"):
+            path = action["target"]
+            for op in OPERATIONS:
+                if op["path"] == path or path.startswith(op["path"].split("{")[0]):
+                    discovered.add(op["name"])
+
+    return [by_name[name] for name in discovered if name in by_name] or [dict(op) for op in OPERATIONS]
+
+
+def _apply_network_discovery(operations: list[dict], observations: list[dict]) -> list[dict]:
+    ui_surfaces = {
+        (obs.get("state") or {}).get("ui_surface")
+        for obs in observations
+        if (obs.get("state") or {}).get("ui_surface")
+    }
+    if not ui_surfaces.intersection({"spa_next", "legacy_embedded"}):
+        list_network_ops = []
+        for obs in observations:
+            for op in (obs.get("state") or {}).get("list", {}).get("network_operations") or []:
+                list_network_ops.append(op)
+        if list_network_ops:
+            return merge_network_operations(operations, list_network_ops)
+        return operations
+
+    entries = collect_network_entries(observations)
+    for obs in observations:
+        list_state = (obs.get("state") or {}).get("list") or {}
+        entries.extend(list_state.get("network") or [])
+        for op in list_state.get("network_operations") or []:
+            pass
+
+    base_url = next((obs.get("page_url") for obs in observations if obs.get("page_url")), "")
+    network_ops = infer_operations_from_network(entries, base_url)
+
+    for obs in observations:
+        for op in (obs.get("state") or {}).get("list", {}).get("network_operations") or []:
+            network_ops = merge_network_operations(network_ops, [op])
+
+    if ui_surfaces.intersection({"spa_next", "legacy_embedded"}) and network_ops:
+        return merge_network_operations([], network_ops) if not operations else merge_network_operations(operations, network_ops)
+    return merge_network_operations(operations, network_ops) if network_ops else operations
 
 
 def _schema_from_probe_value(value) -> dict:
@@ -73,15 +210,25 @@ def _apply_probe_hints(operations: list[dict], observations: list[dict]) -> None
         probe = by_operation.get(op["name"])
         if not probe:
             continue
-        payload = probe.get("state", {}).get("payload_template")
-        if not payload or not op.get("requestBody"):
-            continue
+        payload = probe.get("state", {}).get("payload_template") or probe.get("state_after", {}).get("payload_template")
+        fields = probe.get("state", {}).get("fields") or probe.get("state_before", {}).get("fields") or []
 
-        schema = op["requestBody"]["content"]["application/json"]["schema"]
-        properties = schema.setdefault("properties", {})
-        for key, value in payload.items():
-            properties.setdefault(key, _schema_from_probe_value(value))
-        schema["example"] = payload
+        if op.get("requestBody") and payload:
+            schema = op["requestBody"]["content"]["application/json"]["schema"]
+            properties = schema.setdefault("properties", {})
+            required = set(schema.get("required") or [])
+            for key, value in payload.items():
+                properties.setdefault(key, _schema_from_probe_value(value))
+            for field in fields:
+                norm = field["name"]
+                if norm in properties:
+                    if field.get("required"):
+                        required.add(norm)
+                    if field.get("input_type") == "email":
+                        properties[norm]["format"] = "email"
+            if required:
+                schema["required"] = sorted(required)
+            schema["example"] = payload
 
 
 def _apply_list_hints(operations: list[dict], observations: list[dict]) -> None:
@@ -124,4 +271,51 @@ def _apply_list_hints(operations: list[dict], observations: list[dict]) -> None:
             "id_in_links": list_info.get("id_in_links", False),
             "columns": list_info.get("columns", []),
             "sample_ids": [item.get("id") for item in list_info.get("id_sources", []) if item.get("id") is not None],
+            "pagination": list_info.get("pagination"),
         }
+
+        pagination = list_info.get("pagination") or {}
+        if pagination.get("has_pagination"):
+            params = op.setdefault("parameters", [])
+            param_names = {p.get("name") for p in params}
+            if "page" not in param_names:
+                params.append(
+                    {
+                        "name": "page",
+                        "in": "query",
+                        "required": False,
+                        "schema": {"type": "integer", "minimum": 1, "default": 1},
+                        "description": "Page number for paginated list",
+                    }
+                )
+            if "per_page" not in param_names:
+                params.append(
+                    {
+                        "name": "per_page",
+                        "in": "query",
+                        "required": False,
+                        "schema": {"type": "integer", "minimum": 1},
+                        "description": "Items per page when supported by target",
+                    }
+                )
+            op["responseSchema"]["properties"].update(
+                {
+                    "page": {"type": "integer"},
+                    "per_page": {"type": "integer"},
+                    "has_next": {"type": "boolean"},
+                    "next_page": {"type": "integer", "nullable": True},
+                }
+            )
+
+        if op["name"] == "member.list":
+            param_names = {p.get("name") for p in op.setdefault("parameters", [])}
+            if "q" not in param_names:
+                op["parameters"].append(
+                    {
+                        "name": "q",
+                        "in": "query",
+                        "required": False,
+                        "schema": {"type": "string"},
+                        "description": "Search query (member.search alias)",
+                    }
+                )

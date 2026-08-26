@@ -1,0 +1,15 @@
+{
+  "version": "spa-demo-1",
+  "entities": ["Member"],
+  "operations": ["member.list", "member.view", "member.create"],
+  "operation_aliases": {},
+  "parameters": {
+    "member.list": [{ "name": "page", "required": false, "type": "integer" }],
+    "member.create": [
+      { "name": "name", "required": true, "type": "string" },
+      { "name": "email", "required": true, "type": "string" }
+    ]
+  },
+  "transitions": [],
+  "side_effects": []
+}

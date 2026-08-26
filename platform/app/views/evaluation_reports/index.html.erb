@@ -1,0 +1,48 @@
+<% content_for :title, "Evaluation reports — #{@target.name}" %>
+
+<div class="mb-6 flex items-center justify-between">
+  <div>
+    <h1 class="text-2xl font-semibold text-slate-900">Evaluation reports</h1>
+    <p class="text-slate-500"><%= @target.name %> · <%= @target.slug %></p>
+  </div>
+  <%= button_to "Run evaluation", target_system_evaluation_reports_path(@target), method: :post, class: "btn btn-primary" %>
+</div>
+
+<div class="card">
+  <div class="card-body p-0">
+    <% if @reports.any? %>
+      <table class="w-full text-sm">
+        <thead class="border-b border-slate-200 bg-slate-50 text-left">
+          <tr>
+            <th class="px-4 py-2">Date</th>
+            <th class="px-4 py-2">Run</th>
+            <th class="px-4 py-2">Entity F1</th>
+            <th class="px-4 py-2">Operation F1</th>
+            <th class="px-4 py-2">Transition F1</th>
+            <th class="px-4 py-2">Source</th>
+            <th class="px-4 py-2"></th>
+          </tr>
+        </thead>
+        <tbody>
+          <% @reports.each do |report| %>
+            <tr class="border-b border-slate-100">
+              <td class="px-4 py-2"><%= l(report.created_at, format: :short) %></td>
+              <td class="px-4 py-2">#<%= report.discovery_run_id %></td>
+              <td class="px-4 py-2"><%= report.metrics_json.dig("entities", "f1")&.round(3) %></td>
+              <td class="px-4 py-2"><%= report.metrics_json.dig("operations", "f1")&.round(3) %></td>
+              <td class="px-4 py-2"><%= report.metrics_json.dig("transitions", "f1")&.round(3) %></td>
+              <td class="px-4 py-2"><%= report.metrics_json["discovery_source"] %></td>
+              <td class="px-4 py-2">
+                <%= link_to "Details", target_system_evaluation_report_path(@target, report), class: "text-blue-600 hover:underline" %>
+              </td>
+            </tr>
+          <% end %>
+        </tbody>
+      </table>
+    <% else %>
+      <p class="p-4 text-slate-500">No evaluation reports yet.</p>
+    <% end %>
+  </div>
+</div>
+
+<%= link_to "← Back to target", target_system_path(@target), class: "btn btn-link mt-4" %>

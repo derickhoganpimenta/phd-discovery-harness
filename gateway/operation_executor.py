@@ -10,8 +10,13 @@ from urllib.parse import urlencode, urljoin
 from playwright.sync_api import sync_playwright
 
 from browser_adapter import SESSIONS
+from browser_launch import launch_browser, resolve_browser_channel
+from config_loader import get_target
 from errors import TargetValidationError
 from form_submitter import submit_rails_form
+from forward_headers import forward_headers_dict
+from network_runtime import execute_network_operation, execute_spa_list, find_manifest_operation
+from pagination import build_paginated_url, pagination_response_meta
 from table_scraper import scrape_table
 
 USER_AGENT = (
@@ -25,6 +30,18 @@ def execute_operation(token: str, method: str, rel_path: str, *, query: dict | N
     rel_path = rel_path.strip("/")
     query = query or {}
     body = body or {}
+
+    slug = token.split(":")[0]
+    target = get_target(slug)
+    manifest = (target or {}).get("runtime_manifest") or {}
+    ui_profile = manifest.get("ui_profile") or target.get("ui_surface_hint") if target else None
+
+    manifest_op = find_manifest_operation(manifest, method, rel_path)
+    if manifest_op and manifest_op.get("networkDiscovery"):
+        return execute_network_operation(token, manifest_op, query=query, body=body)
+
+    if manifest_op and ui_profile in ("spa", "spa_next", "legacy_embedded", 2, 3) and method == "GET" and "{" not in rel_path:
+        return execute_spa_list(token, rel_path, query=query)
 
     routes: list[tuple[str, str, Any]] = [
         ("GET", r"members$", _list_members),
@@ -58,9 +75,11 @@ def execute_operation(token: str, method: str, rel_path: str, *, query: dict | N
 def _with_page(token: str, callback):
     session = SESSIONS[token]
     base = session["base_url"]
+    headers = session.get("forward_headers") or {}
+    channel = resolve_browser_channel(session=session)
     with sync_playwright() as p:
-        browser = p.chromium.launch(headless=True)
-        context = browser.new_context(user_agent=USER_AGENT)
+        browser = launch_browser(p, channel=channel, headless=True)
+        context = browser.new_context(user_agent=USER_AGENT, extra_http_headers=headers or None)
         if session.get("cookies"):
             context.add_cookies(session["cookies"])
         page = context.new_page()
@@ -141,11 +160,26 @@ def _class_session_field_map(body: dict) -> dict[str, Any]:
 
 def _list_members(token, _params, *, query, body):
     def run(page, base):
+        page_num = int(query.get("page") or 1)
+        per_page = int(query.get("per_page")) if query.get("per_page") else None
         path = "/members"
+        params = {}
         if query.get("q"):
-            path = f"{path}?{urlencode({'q': query['q']})}"
-        rows = _scrape_table(page, urljoin(base, path), resource_prefix="/members")
-        return {"members": rows, "count": len(rows)}
+            params["q"] = query["q"]
+        if page_num > 1:
+            params["page"] = str(page_num)
+        if params:
+            path = f"{path}?{urlencode(params)}"
+        else:
+            path = build_paginated_url("/members", base, page_num) if page_num > 1 else "/members"
+            if page_num > 1 and "?" not in path:
+                path = f"/members?page={page_num}"
+
+        url = urljoin(base, path) if path.startswith("/") else path
+        rows = _scrape_table(page, url, resource_prefix="/members")
+        has_next = len(rows) >= (per_page or 25)
+        meta = pagination_response_meta(rows, page_num, per_page, has_next)
+        return {"members": rows, **meta}
 
     return _with_page(token, run)
 

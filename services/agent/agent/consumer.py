@@ -8,7 +8,9 @@ import time
 
 from kafka import KafkaConsumer
 
+from agent.config_resolver import resolve_discovery_config
 from agent.kafka_bus import publish, publish_progress_status
+from agent.logging_config import get_logger
 
 from agent.access.detector import build_remediation
 from agent.network import build_network_remediation
@@ -31,10 +33,12 @@ GROUP = "discovery-worker"
 
 
 def handle_discovery(run_id: int):
+    logger = get_logger(discovery_run_id=run_id)
     with get_session() as session:
         run = fetch_discovery_run(session, run_id)
         if not run:
             return
+        config = resolve_discovery_config(run)
         update_run_status(session, run_id, "running")
         update_target_status(session, run["target_system_id"], "discovering")
 
@@ -77,8 +81,21 @@ def handle_discovery(run_id: int):
 
         with get_session() as session:
             run = fetch_discovery_run(session, run_id)
+            config = resolve_discovery_config(run)
 
-        model = infer_model(observations, run.get("context_prompt"))
+        model = infer_model(
+            observations,
+            run.get("context_prompt"),
+            llm_config=config.llm,
+            discovery_mode=config.discovery_mode,
+        )
+        model["discovery_mode"] = config.discovery_mode
+        model["inference_source"] = config.inference_source
+        model["browser_channel"] = config.browser_channel
+        model["ui_profile"] = observations[0].get("state", {}).get("ui_surface") if observations else "server_html"
+        if config.llm:
+            model["llm_model"] = config.llm.model
+
         requires_platform_key = run.get("access_mode") in (1, 2)
         target_requires_login = bool(
             run.get("target_login_email")
@@ -97,10 +114,17 @@ def handle_discovery(run_id: int):
             save_generated_api(session, run["target_system_id"], run_id, openapi, manifest)
             update_run_status(session, run_id, "completed")
             update_target_status(session, run["target_system_id"], "ready")
-            log_event(session, run_id, "info", "completed", "Discovery completed successfully")
+            log_event(
+                session,
+                run_id,
+                "info",
+                "completed",
+                f"Discovery completed (source={config.inference_source}, model={model.get('llm_model') or 'heuristic'})",
+            )
 
         publish("discovery.completed", {"discovery_run_id": run_id, "slug": run["slug"]})
         publish("gateway.reload", {"slug": run["slug"]})
+        logger.info("Discovery completed", extra={"event": "completed", "slug": run["slug"]})
     except Exception as exc:
         message = str(exc)
         failure_category = "internal"
@@ -113,9 +137,13 @@ def handle_discovery(run_id: int):
                 update_target_status(session, run["target_system_id"], "failed")
                 log_event(session, run_id, "error", failure_category, message)
         publish("discovery.failed", {"discovery_run_id": run_id, "error": str(exc)})
+        logger.error(message, extra={"event": "failed"})
 
 
 def main():
+    configure = __import__("agent.logging_config", fromlist=["configure_logging"]).configure_logging
+    configure()
+    logger = get_logger()
     consumer = KafkaConsumer(
         "discovery.requested",
         bootstrap_servers=BROKERS,
@@ -123,13 +151,13 @@ def main():
         auto_offset_reset="earliest",
         value_deserializer=lambda m: json.loads(m.decode("utf-8")),
     )
-    print(f"[agent-worker] Listening on discovery.requested @ {BROKERS}")
+    logger.info(f"Listening on discovery.requested @ {BROKERS}", extra={"event": "startup"})
     while True:
         for message in consumer:
             payload = message.value
             run_id = payload.get("discovery_run_id")
             if run_id:
-                print(f"[agent-worker] Processing discovery run {run_id}")
+                logger.info(f"Processing discovery run {run_id}", extra={"event": "process", "discovery_run_id": run_id})
                 handle_discovery(run_id)
         time.sleep(0.1)
 

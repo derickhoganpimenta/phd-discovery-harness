@@ -1,0 +1,37 @@
+<div class="md:col-span-2 rounded-lg border border-slate-200 bg-slate-50 p-4">
+  <strong class="mb-3 block">Discovery &amp; agent</strong>
+  <div class="grid grid-cols-1 gap-4 md:grid-cols-2">
+    <div>
+      <%= f.label :browser_channel, "Browser engine", class: "form-label" %>
+      <%= f.select :browser_channel, TargetSystem.browser_channel_options, {}, class: "form-select" %>
+      <div class="form-text">Chrome may reduce bot detection on external targets. Docker images install Chromium by default; rebuild with <code>INSTALL_PLAYWRIGHT_CHROME=true</code> for Chrome.</div>
+    </div>
+    <div>
+      <%= f.label :ui_surface_hint, "UI surface hint", class: "form-label" %>
+      <%= f.select :ui_surface_hint, TargetSystem.ui_surface_hints.keys, {}, class: "form-select" %>
+    </div>
+    <div>
+      <%= f.label :discovery_mode, "Discovery mode", class: "form-label" %>
+      <%= f.select :discovery_mode, options_for_select([["Use account default", ""]] + TargetSystem.discovery_modes.keys.map { |m| [m.humanize, m] }, f.object.discovery_mode), {}, class: "form-select" %>
+    </div>
+    <div>
+      <%= f.label :llm_model_override, "LLM model override", class: "form-label" %>
+      <%= f.text_field :llm_model_override, class: "form-control", placeholder: "Optional" %>
+    </div>
+    <div>
+      <%= f.label :max_list_pages_override, "Max list pages", class: "form-label" %>
+      <%= f.number_field :max_list_pages_override, class: "form-control", min: 1, max: 10, placeholder: "Account default" %>
+    </div>
+    <div class="flex items-center pt-6">
+      <div class="form-check">
+        <%= f.check_box :llm_inference_enabled, class: "form-check-input", include_hidden: false %>
+        <%= f.label :llm_inference_enabled, "Enable LLM inference", class: "form-check-label" %>
+      </div>
+    </div>
+    <div class="md:col-span-2">
+      <%= f.label :target_forward_headers_json, "Target forward headers (JSON array)", class: "form-label" %>
+      <%= f.text_area :target_forward_headers_json, class: "form-control font-mono text-sm", rows: 4, placeholder: '[{"name":"X-Captcha-Token","value":"..."}]' %>
+      <div class="form-text">Authorized contexts only. Sent on every Playwright request to the target portal.</div>
+    </div>
+  </div>
+</div>

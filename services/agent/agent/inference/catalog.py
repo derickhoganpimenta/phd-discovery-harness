@@ -49,11 +49,28 @@ def list_response_schema(resource_key: str, extra_properties: dict | None = None
 
 OPERATIONS = [
     {
+        "name": "member.search",
+        "method": "GET",
+        "path": "/members",
+        "parameters": [
+            {"name": "q", "in": "query", "required": False, "schema": {"type": "string"}, "description": "Search query"},
+        ],
+        "responseSchema": list_response_schema(
+            "members",
+            {
+                "name": {"type": "string"},
+                "email": {"type": "string"},
+            },
+        ),
+    },
+    {
         "name": "member.list",
         "method": "GET",
         "path": "/members",
         "parameters": [
             {"name": "q", "in": "query", "required": False, "schema": {"type": "string"}, "description": "Search query"},
+            {"name": "page", "in": "query", "required": False, "schema": {"type": "integer", "minimum": 1, "default": 1}},
+            {"name": "per_page", "in": "query", "required": False, "schema": {"type": "integer", "minimum": 1}},
         ],
         "responseSchema": list_response_schema(
             "members",

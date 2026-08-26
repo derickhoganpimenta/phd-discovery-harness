@@ -8,9 +8,21 @@ class TargetSystem < ApplicationRecord
   has_many :evaluation_reports, dependent: :destroy
 
   encrypts :target_login_email, :target_login_password, deterministic: true
+  encrypts :target_forward_headers_json
 
   enum :access_mode, { target_auth: 0, restricted: 1, target_auth_and_key: 2 }
   enum :api_host_mode, { platform_default: 0, custom: 1 }
+  enum :browser_channel, { chromium: 0, chrome: 1 }
+
+  def self.browser_channel_options
+    [
+      [ "Chromium (default, recommended for Docker)", "chromium" ],
+      [ "Google Chrome (requires Chrome installed in agent/gateway environment)", "chrome" ]
+    ]
+  end
+
+  enum :discovery_mode, { scripted: 0, heuristic: 1, llm: 2, agent: 3 }, prefix: true, validate: { allow_nil: true }
+  enum :ui_surface_hint, { auto: 0, server_html: 1, spa: 2, legacy_embedded: 3 }, prefix: true
   enum :status, {
     pending: 0,
     discovering: 1,
@@ -25,9 +37,11 @@ class TargetSystem < ApplicationRecord
   validates :name, presence: true
   validates :custom_api_host, presence: true, if: :custom?
   validate :target_auth_fields_consistency
+  validate :forward_headers_shape
 
   before_validation :normalize_target_auth_fields, on: :create
   before_validation :normalize_target_auth_fields, on: :update
+  before_validation :normalize_forward_headers
 
   before_validation :normalize_url_fields, on: :create
   before_validation :generate_slug, on: :create
@@ -45,6 +59,30 @@ class TargetSystem < ApplicationRecord
 
   def active_generated_api
     generated_apis.order(published_at: :desc).first
+  end
+
+  def forward_headers
+    return [] if target_forward_headers_json.blank?
+
+    JSON.parse(target_forward_headers_json)
+  rescue JSON::ParserError
+    []
+  end
+
+  def forward_headers=(entries)
+    self.target_forward_headers_json = entries.present? ? entries.to_json : nil
+  end
+
+  def resolved_discovery_config
+    settings = owner.agent_settings
+    {
+      discovery_mode: discovery_mode || settings&.default_discovery_mode || "heuristic",
+      llm_model: llm_model_override.presence || settings&.llm_model,
+      llm_inference_enabled: llm_inference_enabled.nil? ? settings&.llm_configured? : llm_inference_enabled,
+      max_list_pages: max_list_pages_override || settings&.default_max_list_pages || 2,
+      browser_channel: browser_channel,
+      ui_surface_hint: ui_surface_hint
+    }
   end
 
   def api_base_url
@@ -103,6 +141,26 @@ class TargetSystem < ApplicationRecord
   end
 
   private
+
+  def normalize_forward_headers
+    return if target_forward_headers_json.blank?
+
+    parsed = forward_headers
+    self.target_forward_headers_json = parsed.map do |entry|
+      { "name" => entry["name"].to_s.strip, "value" => entry["value"].to_s }
+    end.reject { |entry| entry["name"].blank? }.to_json
+  end
+
+  def forward_headers_shape
+    forward_headers.each do |entry|
+      name = entry["name"].to_s.downcase
+      if %w[host cookie content-length transfer-encoding].include?(name)
+        errors.add(:forward_headers, "cannot override #{entry['name']}")
+      end
+    end
+  rescue JSON::ParserError
+    errors.add(:forward_headers, "must be valid JSON")
+  end
 
   def normalize_url_fields
     return if normalized_url.blank?

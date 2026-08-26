@@ -77,6 +77,31 @@ class TargetSystemsControllerTest < ActionDispatch::IntegrationTest
     assert_redirected_to dashboard_url
   end
 
+  test "create registers target with browser_channel chrome" do
+    sign_in_as users(:one)
+
+    post target_systems_url, params: {
+      target_system: {
+        name: "Chrome Target",
+        normalized_url: "http://localhost:3012",
+        browser_channel: "chrome"
+      }
+    }
+
+    created = TargetSystem.order(:id).last
+    assert created.chrome?
+    assert_redirected_to target_system_url(created)
+  end
+
+  test "update changes browser_channel" do
+    sign_in_as users(:one)
+    patch target_system_url(@target), params: {
+      target_system: { browser_channel: "chrome" }
+    }
+    assert_redirected_to target_system_url(@target)
+    assert @target.reload.chrome?
+  end
+
   test "create registers target for current user" do
     sign_in_as users(:one)
 

@@ -6,6 +6,9 @@ from urllib.parse import urljoin, urlparse
 
 from playwright.sync_api import sync_playwright
 
+from browser_launch import launch_browser, resolve_browser_channel
+from forward_headers import forward_headers_dict
+
 SESSIONS: dict[str, dict] = {}
 
 
@@ -33,10 +36,18 @@ def resolve_login_url(base: str, login_url: str) -> str:
 def login_target(slug: str, target: dict, email: str | None = None, password: str | None = None) -> str:
     """Create a target session. Runtime callers must supply credentials when the portal requires login."""
     base = rewrite_url(target["normalized_url"])
+    headers = forward_headers_dict(target.get("target_forward_headers_json"))
+    browser_channel = resolve_browser_channel(target)
 
     if not target_auth_configured(target):
         token = f"{slug}:anonymous"
-        SESSIONS[token] = {"cookies": [], "base_url": base, "anonymous": True}
+        SESSIONS[token] = {
+            "cookies": [],
+            "base_url": base,
+            "anonymous": True,
+            "forward_headers": headers,
+            "browser_channel": browser_channel,
+        }
         return token
 
     if not email or not password:
@@ -46,11 +57,14 @@ def login_target(slug: str, target: dict, email: str | None = None, password: st
     login_url = resolve_login_url(base, target["target_login_url"])
 
     with sync_playwright() as p:
-        browser = p.chromium.launch(headless=True)
-        context = browser.new_context(user_agent=(
-            "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 "
-            "(KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36"
-        ))
+        browser = launch_browser(p, channel=browser_channel, headless=True)
+        context = browser.new_context(
+            user_agent=(
+                "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 "
+                "(KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36"
+            ),
+            extra_http_headers=headers or None,
+        )
         page = context.new_page()
         page.goto(login_url)
         page.fill('input[name="email"], input#email', email)
@@ -60,7 +74,12 @@ def login_target(slug: str, target: dict, email: str | None = None, password: st
         cookies = context.cookies()
         browser.close()
 
-    SESSIONS[token] = {"cookies": cookies, "base_url": base}
+    SESSIONS[token] = {
+        "cookies": cookies,
+        "base_url": base,
+        "forward_headers": headers,
+        "browser_channel": browser_channel,
+    }
     return token
 
 

@@ -53,8 +53,11 @@ def synthesize(
             "requestBody": op.get("requestBody"),
             "responseSchema": op.get("responseSchema"),
             "listDiscovery": op.get("listDiscovery"),
+            "networkDiscovery": op.get("networkDiscovery"),
         }
 
+    transitions = [t for t in model.get("transitions", []) if t.get("entity")]
+    manifest["ui_profile"] = model.get("ui_profile")
     openapi = {
         "openapi": "3.1.0",
         "info": {
@@ -64,6 +67,7 @@ def synthesize(
                 "Authenticate first via POST /{slug}/v1/session, then pass the returned token "
                 "as Authorization: Bearer <token> on all data endpoints."
             ).format(slug=slug),
+            "x-state-transitions": transitions,
         },
         "paths": paths,
     }

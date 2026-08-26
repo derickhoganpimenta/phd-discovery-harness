@@ -10,9 +10,23 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2025_08_23_180000) do
+ActiveRecord::Schema[8.1].define(version: 2025_08_26_120000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
+
+  create_table "agent_settings", force: :cascade do |t|
+    t.datetime "created_at", null: false
+    t.integer "default_discovery_mode", default: 1, null: false
+    t.integer "default_max_agent_steps", default: 30, null: false
+    t.integer "default_max_list_pages", default: 2, null: false
+    t.string "llm_api_base"
+    t.text "llm_api_key"
+    t.string "llm_model", default: "gpt-4o-mini", null: false
+    t.integer "llm_provider", default: 0, null: false
+    t.datetime "updated_at", null: false
+    t.bigint "user_id", null: false
+    t.index ["user_id"], name: "index_agent_settings_on_user_id", unique: true
+  end
 
   create_table "api_keys", force: :cascade do |t|
     t.datetime "created_at", null: false
@@ -120,21 +134,28 @@ ActiveRecord::Schema[8.1].define(version: 2025_08_23_180000) do
     t.integer "access_mode", default: 0, null: false
     t.boolean "allow_temp_record_probing", default: false, null: false
     t.integer "api_host_mode", default: 0, null: false
+    t.integer "browser_channel", default: 0, null: false
     t.text "context_prompt"
     t.datetime "created_at", null: false
     t.string "custom_api_host"
     t.string "custom_api_path_prefix", default: "/{slug}"
+    t.integer "discovery_mode"
     t.string "dns_verification_token"
     t.datetime "dns_verified_at"
+    t.boolean "llm_inference_enabled"
+    t.string "llm_model_override"
+    t.integer "max_list_pages_override"
     t.string "name", null: false
     t.string "normalized_url", null: false
     t.bigint "owner_id", null: false
     t.boolean "require_platform_api_key", default: false, null: false
     t.string "slug", null: false
     t.integer "status", default: 0, null: false
+    t.text "target_forward_headers_json"
     t.string "target_login_email"
     t.string "target_login_password"
     t.string "target_login_url"
+    t.integer "ui_surface_hint", default: 0, null: false
     t.datetime "updated_at", null: false
     t.index ["normalized_url"], name: "index_target_systems_on_normalized_url", unique: true
     t.index ["owner_id"], name: "index_target_systems_on_owner_id"
@@ -151,6 +172,7 @@ ActiveRecord::Schema[8.1].define(version: 2025_08_23_180000) do
     t.index ["email"], name: "index_users_on_email", unique: true
   end
 
+  add_foreign_key "agent_settings", "users"
   add_foreign_key "api_keys", "target_systems"
   add_foreign_key "api_keys", "users"
   add_foreign_key "discovery_access_reports", "discovery_runs"

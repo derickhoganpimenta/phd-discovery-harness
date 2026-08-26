@@ -12,6 +12,9 @@ Pipeline: **browser agent → operational model → OpenAPI → executable API**
 | Agent worker | Python, Playwright, LiteLLM, Kafka |
 | API gateway | FastAPI, Redis, Playwright |
 | Infra | PostgreSQL, Redis, Redpanda, Caddy |
+| Observability (optional) | Grafana, Loki, Prometheus, Dozzle |
+
+DSR v2 features: pagination discovery/runtime, target forward headers, agent/LLM web settings, UI adapters (Rails/SPA/legacy), Grafana observability profile.
 
 ## Quick start
 

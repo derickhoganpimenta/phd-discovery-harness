@@ -21,6 +21,7 @@ def get_target(slug: str) -> dict | None:
             text("""
                 SELECT ts.slug, ts.normalized_url, ts.target_login_email, ts.target_login_password,
                        ts.target_login_url, ts.access_mode, ts.custom_api_host, ts.dns_verified_at, ts.status,
+                       ts.browser_channel, ts.target_forward_headers_json, ts.ui_surface_hint,
                        ga.openapi_spec, ga.runtime_manifest
                 FROM target_systems ts
                 LEFT JOIN LATERAL (

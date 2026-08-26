@@ -1,0 +1,6 @@
+{
+  "members": [
+    { "id": 101, "name": "Legacy User A", "status": "active" },
+    { "id": 102, "name": "Legacy User B", "status": "active" }
+  ]
+}

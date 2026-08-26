@@ -37,6 +37,9 @@
         </div>
 
         <div class="md:col-span-2">
+          <%= render "discovery_agent_fields", f: f %>
+        </div>
+        <div class="md:col-span-2">
           <%= f.label :context_prompt, "Agent context prompt", class: "form-label" %>
           <%= f.text_area :context_prompt, class: "form-control", rows: 3, placeholder: "Membership and class management portal for a gym..." %>
         </div>

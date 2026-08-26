@@ -76,8 +76,9 @@ HTTP status: {signals.get('http_status', 'n/a')}
 Requested actions for the target system's infrastructure/security team:
 1. Allowlist discovery worker egress IP ranges used by PhD Discovery Harness
 2. Disable or bypass bot/CAPTCHA challenges for authorized test credentials during discovery windows
-3. Relax aggressive rate limits on login and navigation routes used by the agent
-4. Confirm target login credentials are valid and the login page is reachable
+3. Configure target forward headers (captcha token / origin) in the harness if authorized by the system owner
+4. Relax aggressive rate limits on login and navigation routes used by the agent
+5. Confirm target login credentials are valid and the login page is reachable
 
 Evidence: see attached screenshot and response metadata in the discovery harness UI.
 After changes are applied, the platform owner can click "Retry discovery".

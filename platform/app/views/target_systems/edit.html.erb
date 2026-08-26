@@ -30,6 +30,7 @@
           </div>
         </div>
 
+        <div class="md:col-span-2"><%= render "discovery_agent_fields", f: f %></div>
         <div class="md:col-span-2"><%= f.label :context_prompt, class: "form-label" %><%= f.text_area :context_prompt, class: "form-control", rows: 3 %></div>
         <div class="md:col-span-2">
           <div class="form-check">
