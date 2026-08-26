@@ -11,6 +11,8 @@ from agent.explorer.network_api_inferencer import (
     infer_operations_from_network,
     merge_network_operations,
 )
+from agent.inference.catalog import ENTITIES, OPERATIONS
+from agent.inference.transition_builder import build_transitions, merge_catalog_transitions
 
 logger = logging.getLogger(__name__)
 

@@ -5,7 +5,7 @@ class TargetSystemsController < ApplicationController
   before_action :set_target, only: %i[show edit update destroy verify_dns download_access_report download_postman discovery_status api_access_logs]
 
   def new
-    @target = TargetSystem.new
+    @target = TargetSystem.new(browser_channel: :chromium)
   end
 
   def create

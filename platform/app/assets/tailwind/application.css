@@ -92,6 +92,10 @@
     @apply mt-1 h-4 w-4 rounded border-slate-300 text-blue-600 focus:ring-blue-500;
   }
 
+  .form-radio {
+    @apply mt-1 h-4 w-4 rounded-full border-slate-300 text-blue-600 focus:ring-blue-500;
+  }
+
   .form-check-label {
     @apply text-sm text-slate-700;
   }

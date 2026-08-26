@@ -68,3 +68,28 @@ class TestExecuteOperation:
         )
         assert filled["member[first_name]"] == "Ada"
         assert filled["member[email]"] == "ada@example.com"
+
+    def test_spa_create_member_uses_json_backend(self, monkeypatch):
+        captured = {}
+
+        def fake_network(token, op, query=None, body=None):
+            captured["op"] = op
+            captured["body"] = body
+            return {"id": 99, "email": body["email"]}
+
+        monkeypatch.setattr(
+            operation_executor,
+            "get_target",
+            lambda _slug: {"runtime_manifest": {"ui_profile": "spa_next", "operations": {}}},
+        )
+        monkeypatch.setattr(operation_executor, "execute_network_operation", fake_network)
+
+        payload = operation_executor.execute_operation(
+            "pilot:admin@example.com",
+            "POST",
+            "members",
+            body={"first_name": "Ada", "last_name": "Lovelace", "email": "ada@example.com"},
+        )
+        assert payload["id"] == 99
+        assert captured["op"]["networkDiscovery"]["target_path"] == "/api/members"
+        assert captured["body"]["email"] == "ada@example.com"

@@ -91,6 +91,16 @@ class TargetSystemTest < ActiveSupport::TestCase
       browser_channel: :chrome
     )
     assert target.chrome?
+    assert_equal "Google Chrome", target.browser_channel_label
+  end
+
+  test "browser_channel_label is Chromium by default" do
+    target = TargetSystem.new(
+      name: "Browser Default",
+      normalized_url: "http://localhost:3032",
+      owner: users(:one)
+    )
+    assert_equal "Chromium", target.browser_channel_label
   end
 
   test "resolved_discovery_config includes browser_channel" do

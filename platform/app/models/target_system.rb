@@ -14,11 +14,8 @@ class TargetSystem < ApplicationRecord
   enum :api_host_mode, { platform_default: 0, custom: 1 }
   enum :browser_channel, { chromium: 0, chrome: 1 }
 
-  def self.browser_channel_options
-    [
-      [ "Chromium (default, recommended for Docker)", "chromium" ],
-      [ "Google Chrome (requires Chrome installed in agent/gateway environment)", "chrome" ]
-    ]
+  def browser_channel_label
+    chrome? ? "Google Chrome" : "Chromium"
   end
 
   enum :discovery_mode, { scripted: 0, heuristic: 1, llm: 2, agent: 3 }, prefix: true, validate: { allow_nil: true }

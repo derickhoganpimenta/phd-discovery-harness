@@ -71,13 +71,33 @@ def login_page_detected(page_url: str, body: str) -> bool:
     return has_password and has_login_hint
 
 
+def still_on_login_page(url: str) -> bool:
+    path = (urlparse(url).path or "").lower()
+    return any(hint in path for hint in LOGIN_PATH_HINTS)
+
+
+def submit_login_form(page, email: str, password: str) -> None:
+    page.wait_for_selector('input[name="email"], input#email', timeout=15000)
+    try:
+        page.wait_for_load_state("networkidle", timeout=8000)
+    except Exception:
+        pass
+    page.fill('input[name="email"], input#email', email)
+    page.fill('input[name="password"], input#password', password)
+    page.click('input[type="submit"], button[type="submit"]')
+    try:
+        page.wait_for_url(lambda url: not still_on_login_page(url), timeout=15000)
+    except Exception:
+        try:
+            page.wait_for_load_state("networkidle", timeout=15000)
+        except Exception:
+            pass
+
+
 def perform_login(page, run: dict, target_url: str) -> BlockDetection | None:
     login_url = resolve_login_url(target_url, run["target_login_url"])
     page.goto(login_url, wait_until="domcontentloaded")
-    page.fill('input[name="email"], input#email', run["target_login_email"])
-    page.fill('input[name="password"], input#password', run["target_login_password"])
-    page.click('input[type="submit"], button[type="submit"]')
-    page.wait_for_load_state("networkidle", timeout=15000)
+    submit_login_form(page, run["target_login_email"], run["target_login_password"])
 
     after_login = page.inner_text("body")[:5000]
     if "invalid email or password" in after_login.lower():

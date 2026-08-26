@@ -57,4 +57,33 @@ namespace :harness do
       puts JSON.pretty_generate(results)
     end
   end
+
+  desc "Seed the CI/local smoke-pilot target and generated API"
+  task seed_smoke: :environment do
+    target = GeneratedApiSmokeSeeder.run!
+    puts "Seeded #{target.slug} → #{target.normalized_url} (#{target.status})"
+  end
+
+  desc "Smoke-test generated APIs with CRUD on Chromium and Google Chrome"
+  task :smoke, [ :slug ] => :environment do |_t, args|
+    slugs = if args[:slug].present? || ENV["SLUG"].present?
+      [ args[:slug].presence || ENV["SLUG"] ]
+    else
+      TargetSystem.ready.order(:slug).pluck(:slug)
+    end
+    abort "No ready targets to smoke-test" if slugs.empty?
+
+    failed = false
+    slugs.each do |slug|
+      target = TargetSystem.find_by!(slug: slug)
+      result = GeneratedApiSmoke.run!(target)
+      puts JSON.pretty_generate(result)
+      unless result[:ok]
+        failed = true
+        warn "SMOKE FAILED #{slug}"
+      end
+    end
+    abort "One or more generated APIs failed smoke checks" if failed
+    puts "SMOKE PASSED (#{slugs.join(', ')})"
+  end
 end

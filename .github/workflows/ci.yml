@@ -69,6 +69,57 @@ jobs:
       - name: Run Rails tests
         run: bin/test
 
+  generated-api-smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+
+    env:
+      INSTALL_PLAYWRIGHT_CHROME: "true"
+      COMPOSE_FILE: docker-compose.ci.yml
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v6
+
+      - name: Build and start smoke stack
+        run: docker compose up -d --build
+
+      - name: Wait for platform
+        run: |
+          for i in $(seq 1 90); do
+            if docker compose exec -T platform bin/rails runner 'puts :ok' >/dev/null 2>&1; then
+              echo "platform is ready"
+              exit 0
+            fi
+            sleep 5
+          done
+          echo "platform did not become ready"
+          docker compose logs platform
+          exit 1
+
+      - name: Wait for gateway health
+        run: |
+          for i in $(seq 1 90); do
+            if docker compose exec -T gateway python -c "import urllib.request; urllib.request.urlopen('http://127.0.0.1:5000/health')" 2>/dev/null; then
+              echo "gateway is healthy"
+              exit 0
+            fi
+            sleep 5
+          done
+          echo "gateway did not become healthy"
+          docker compose logs
+          exit 1
+
+      - name: Seed smoke-pilot target
+        run: docker compose exec -T platform bin/rails harness:seed_smoke
+
+      - name: Run generated API CRUD smoke
+        run: docker compose exec -T -e SMOKE_BROWSERS=chromium,chrome platform bin/rails "harness:smoke[smoke-pilot]"
+
+      - name: Dump compose logs
+        if: failure()
+        run: docker compose logs --no-color --tail=300
+
   gateway:
     runs-on: ubuntu-latest
 

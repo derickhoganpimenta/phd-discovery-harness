@@ -15,7 +15,7 @@ from fastapi.responses import JSONResponse, PlainTextResponse
 from kafka import KafkaConsumer
 
 from access_log import log_access_request
-from browser_adapter import login_target, resolve_target_session
+from browser_adapter import SESSIONS, login_target, resolve_target_session
 from config_loader import get_target, invalidate_cache
 from errors import TargetValidationError
 from logging_config import configure_logging
@@ -134,12 +134,23 @@ def create_session(
         raise HTTPException(status_code=404, detail="Unknown target")
     verify_platform_key(target, x_platform_api_key)
     try:
-        token = login_target(slug, target, payload.get("email"), payload.get("password"))
+        token = login_target(
+            slug,
+            target,
+            payload.get("email"),
+            payload.get("password"),
+            browser_channel=payload.get("browser_channel"),
+        )
     except ValueError as exc:
         raise HTTPException(status_code=400, detail=str(exc)) from exc
     except Exception as exc:
         raise HTTPException(status_code=502, detail=f"Target login failed: {exc}") from exc
-    return {"token": token, "type": "target_session"}
+    session = SESSIONS.get(token) or {}
+    return {
+        "token": token,
+        "type": "target_session",
+        "browser_channel": session.get("browser_channel", "chromium"),
+    }
 
 
 @app.api_route("/{slug}/v1/{path:path}", methods=["GET", "POST", "PATCH", "PUT", "DELETE"])

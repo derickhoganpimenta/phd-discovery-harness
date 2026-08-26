@@ -86,6 +86,44 @@ class TestLoginTarget:
         assert launched["channel"] == "chrome"
         assert browser_adapter.SESSIONS[token]["browser_channel"] == "chrome"
 
+    def test_runtime_browser_channel_overrides_target(self, monkeypatch):
+        browser_adapter.SESSIONS.clear()
+        page = MagicMock()
+        context = MagicMock()
+        context.cookies.return_value = []
+        context.new_page.return_value = page
+        browser = MagicMock()
+        browser.new_context.return_value = context
+        playwright = MagicMock()
+        playwright_cm = MagicMock()
+        playwright_cm.__enter__.return_value = playwright
+        launched = {}
+
+        def fake_launch(_p, channel="chromium", headless=True):
+            launched["channel"] = channel
+            return browser
+
+        monkeypatch.setattr(browser_adapter, "sync_playwright", lambda: playwright_cm)
+        monkeypatch.setattr(browser_adapter, "launch_browser", fake_launch)
+
+        target = {
+            "normalized_url": "http://localhost:3000",
+            "target_login_email": "admin@example.com",
+            "target_login_password": "secret",
+            "target_login_url": "http://localhost:3000/session/new",
+            "browser_channel": 0,
+        }
+        token = login_target(
+            "pilot",
+            target,
+            email="admin@example.com",
+            password="secret",
+            browser_channel="chrome",
+        )
+        assert token == "pilot:admin@example.com:chrome"
+        assert launched["channel"] == "chrome"
+        assert browser_adapter.SESSIONS[token]["browser_channel"] == "chrome"
+
     def test_raises_without_runtime_credentials(self):
         browser_adapter.SESSIONS.clear()
         target = {

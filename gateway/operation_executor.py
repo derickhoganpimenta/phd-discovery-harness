@@ -25,6 +25,10 @@ USER_AGENT = (
 )
 
 
+SPA_SURFACES = {"spa", "spa_next", "legacy_embedded", 2, 3, "2", "3"}
+MUTATING_METHODS = {"POST", "PATCH", "PUT", "DELETE"}
+
+
 def execute_operation(token: str, method: str, rel_path: str, *, query: dict | None = None, body: dict | None = None) -> dict:
     method = method.upper()
     rel_path = rel_path.strip("/")
@@ -34,13 +38,26 @@ def execute_operation(token: str, method: str, rel_path: str, *, query: dict | N
     slug = token.split(":")[0]
     target = get_target(slug)
     manifest = (target or {}).get("runtime_manifest") or {}
-    ui_profile = manifest.get("ui_profile") or target.get("ui_surface_hint") if target else None
+    ui_profile = manifest.get("ui_profile") or (target or {}).get("ui_surface_hint")
 
     manifest_op = find_manifest_operation(manifest, method, rel_path)
     if manifest_op and manifest_op.get("networkDiscovery"):
-        return execute_network_operation(token, manifest_op, query=query, body=body)
+        return execute_network_operation(
+            token,
+            manifest_op,
+            query={**_path_params(rel_path), **query},
+            body=body,
+        )
 
-    if manifest_op and ui_profile in ("spa", "spa_next", "legacy_embedded", 2, 3) and method == "GET" and "{" not in rel_path:
+    if ui_profile in SPA_SURFACES and method in MUTATING_METHODS:
+        return execute_network_operation(
+            token,
+            _json_backend_operation(method, rel_path, manifest_op),
+            query={**_path_params(rel_path), **query},
+            body=body,
+        )
+
+    if manifest_op and ui_profile in SPA_SURFACES and method == "GET" and "/" not in rel_path:
         return execute_spa_list(token, rel_path, query=query)
 
     routes: list[tuple[str, str, Any]] = [
@@ -70,6 +87,24 @@ def execute_operation(token: str, method: str, rel_path: str, *, query: dict | N
             return handler(token, match.groupdict(), query=query, body=body)
 
     raise ValueError(f"Unsupported operation: {method} /{rel_path}")
+
+
+def _path_params(rel_path: str) -> dict:
+    parts = rel_path.strip("/").split("/")
+    if len(parts) >= 2 and parts[1].isdigit():
+        return {"id": parts[1]}
+    return {}
+
+
+def _json_backend_operation(method: str, rel_path: str, manifest_op: dict | None) -> dict:
+    op = dict(manifest_op or {})
+    network = dict(op.get("networkDiscovery") or {})
+    network.setdefault("target_path", f"/api/{rel_path.strip('/')}")
+    op["networkDiscovery"] = network
+    op["method"] = method
+    op.setdefault("name", rel_path.replace("/", "."))
+    op.setdefault("path", rel_path)
+    return op
 
 
 def _with_page(token: str, callback):

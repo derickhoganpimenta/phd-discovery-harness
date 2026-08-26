@@ -161,7 +161,8 @@
         </div>
         <div class="card-body text-sm">
           <p><strong>Access mode:</strong> <%= @target.access_mode %></p>
-          <p><strong>Browser:</strong> <%= @target.browser_channel %></p>
+          <p><strong>Browser:</strong> <%= @target.browser_channel_label %></p>
+          <p class="text-xs text-slate-500">Used for discovery and generated API calls.</p>
           <p><strong>UI surface:</strong> <%= @target.ui_surface_hint %></p>
           <p><strong>Resolved discovery:</strong> <%= @target.resolved_discovery_config[:discovery_mode] %> · model <%= @target.resolved_discovery_config[:llm_model] || "heuristic" %></p>
           <p><strong>Context prompt:</strong><br><%= @target.context_prompt.presence || "—" %></p>

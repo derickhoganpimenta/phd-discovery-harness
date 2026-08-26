@@ -25,7 +25,18 @@ def test_launch_browser_chromium():
     playwright.chromium.launch.assert_called_once_with(headless=True)
 
 
-def test_launch_browser_chrome():
+def test_launch_browser_chrome(monkeypatch):
+    monkeypatch.setattr("browser_launch._chrome_executable", lambda: None)
     playwright = MagicMock()
     launch_browser(playwright, channel="chrome", headless=True)
     playwright.chromium.launch.assert_called_once_with(channel="chrome", headless=True)
+
+
+def test_launch_browser_chrome_uses_installed_binary(monkeypatch):
+    monkeypatch.setattr("browser_launch._chrome_executable", lambda: "/opt/google/chrome/chrome")
+    playwright = MagicMock()
+    launch_browser(playwright, channel="chrome", headless=True)
+    playwright.chromium.launch.assert_called_once_with(
+        executable_path="/opt/google/chrome/chrome",
+        headless=True,
+    )

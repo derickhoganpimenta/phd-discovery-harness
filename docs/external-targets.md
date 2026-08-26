@@ -4,7 +4,7 @@
 
 For targets behind Cloudflare on authorized staging:
 
-1. Use **Chrome** browser channel (better bot tolerance than headless Chromium)
+1. On Register target, choose **Google Chrome** (better bot tolerance than headless Chromium)
 2. Add forward headers from IT team (e.g. `CF-Access-Client-Id`, `CF-Access-Client-Secret`, or custom allowlist token)
 3. Document allowlisted egress IP for harness host
 
@@ -12,23 +12,23 @@ Configure forward headers on target registration (JSON array of `{name, value}`)
 
 The agent classifies blocks via `services/agent/agent/network.py` and produces remediation reports.
 
-## Second target (SPA demo)
+## Second target (SPA / Next.js)
 
-Minimal Next.js demo lives in `targets/spa-demo/`. It validates the `spa_next` adapter without pilot catalog dependency.
+**Full sibling target:** [`phd-pilot-next-js`](../../phd-pilot-next-js) — same membership/class domain as `phd-pilot-base`, Next.js App Router + `/api` route handlers, Docker on port 3001. Authenticated screens omit `<a href>` (client-only render + button navigation) so discovery must use network/JS-bundle inference.
 
 ```bash
-cd targets/spa-demo
-npm install && npm run dev   # port 3001
+cd ../phd-pilot-next-js
+docker compose up --build
 ```
 
 Register in harness:
 
 - URL: `http://host.docker.internal:3001`
 - UI surface: **SPA**
-- Discovery mode: **agent** or **heuristic**
-- Context prompt: "Next.js members API demo"
+- Login: `operator@pilot.local` / `password123`
+- Login page: `http://host.docker.internal:3001/session/new`
 
-Ground truth for spa-demo is embedded in `targets/spa-demo/ground-truth.json`.
+Minimal in-repo stub: `targets/spa-demo/` also uses port 3001. Do not run both at once.
 
 ## Removing pilot catalog dependency
 
@@ -45,7 +45,7 @@ Run evaluation on both pilot-base and spa-demo with identical N, discovery modes
 - Set **UI surface hint → SPA**
 - Discovery uses **network-first** inference: captures XHR/fetch JSON (`/api/*`, `/_next/data/*`) and scans JS bundles for API paths
 - Gateway replays captured API patterns via `networkDiscovery` metadata in the runtime manifest
-- Demo: `cd targets/spa-demo && npm run dev` → port 3001
+- Demo: `cd ../phd-pilot-next-js && docker compose up --build` → port 3001
 
 ## Java Applet / legacy embedded
 
@@ -56,6 +56,20 @@ Playwright **cannot** automate inside native Java applets (they render outside t
 3. Synthesize OpenAPI from captured APIs (`networkDiscovery` on each operation)
 4. **CheerpJ**: when detected, also scrape the HTML5 canvas wrapper like a normal SPA
 
-Demo: `cd targets/applet-demo && npm run dev` → port 3002 (`/api/legacy/members.json`)
+**Full sibling target:** [`phd-pilot-java-applet`](../../phd-pilot-java-applet) — same membership/class domain as `phd-pilot-base`, Java 8 applet + `/api` backend, Docker on port 3002.
+
+```bash
+cd ../phd-pilot-java-applet
+docker compose up --build
+```
+
+Register in harness:
+
+- URL: `http://host.docker.internal:3002`
+- UI surface: **Legacy embedded**
+- Login: `operator@pilot.local` / `password123`
+- Login page: `http://host.docker.internal:3002/session/new`
+
+Minimal in-repo stub: `cd targets/applet-demo && npm run dev` → also port 3002 (`/api/legacy/members.json`). Do not run both on 3002 at once.
 
 Native applets with no HTTP surface require CheerpJ migration, Java Access Bridge (desktop tier), or manual API documentation.

@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import json
 import re
 from typing import Any
 from urllib.parse import urlencode, urljoin, urlparse
@@ -13,21 +14,47 @@ from pagination import pagination_response_meta
 from table_scraper import scrape_table
 
 
+def _normalize_op_path(path: str) -> str:
+    path = path.strip("/")
+    path = re.sub(r"^api/", "", path)
+    path = re.sub(r"^legacy/", "", path)
+    if path.endswith(".json"):
+        path = path[: -len(".json")]
+    return path
+
+
+def _path_matches(candidate: str, rel_path: str) -> bool:
+    candidate = _normalize_op_path(candidate)
+    rel_path = rel_path.strip("/")
+    if not candidate:
+        return False
+    cand_parts = candidate.split("/")
+    rel_parts = rel_path.split("/")
+    if len(cand_parts) != len(rel_parts):
+        return False
+    for cand, actual in zip(cand_parts, rel_parts):
+        if cand.startswith("{") and cand.endswith("}"):
+            continue
+        if cand != actual:
+            return False
+    return True
+
+
 def find_manifest_operation(manifest: dict, method: str, rel_path: str) -> dict | None:
     rel_path = rel_path.strip("/")
     for _name, op in (manifest.get("operations") or {}).items():
         if op.get("method", "GET").upper() != method.upper():
             continue
-        candidates = set()
+        candidates = []
         if op.get("target_path"):
-            candidates.add(op["target_path"].strip("/"))
+            candidates.append(op["target_path"])
         if op.get("path"):
-            gateway = op["path"].split("/v1/")[-1].strip("/") if "/v1/" in op["path"] else op["path"].strip("/")
-            candidates.add(gateway)
-        network_path = (op.get("networkDiscovery") or {}).get("target_path", "").strip("/")
+            gateway = op["path"].split("/v1/")[-1] if "/v1/" in op["path"] else op["path"]
+            candidates.append(gateway)
+        network_path = (op.get("networkDiscovery") or {}).get("target_path")
         if network_path:
-            candidates.add(network_path.replace("api/", "").replace("legacy/", "").replace(".json", ""))
-        if rel_path in candidates or any(c.startswith(rel_path) or rel_path.startswith(c) for c in candidates if c):
+            candidates.append(network_path)
+        if any(_path_matches(candidate, rel_path) for candidate in candidates):
             return op
     return None
 
@@ -47,7 +74,7 @@ def execute_network_operation(
     target_path = network.get("target_path") or manifest_op.get("target_path") or manifest_op.get("path", "")
     method = manifest_op.get("method", "GET").upper()
     query = query or {}
-    body = body or {}
+    body = _flatten_json_body(body or {})
 
     target_path = _substitute_path_params(target_path, query, body)
     url = urljoin(base, target_path.lstrip("/"))
@@ -66,11 +93,11 @@ def execute_network_operation(
         if method == "GET":
             response = request.get(url)
         elif method == "POST":
-            response = request.post(url, data=body)
+            response = request.post(url, **_playwright_body(body))
         elif method == "PATCH":
-            response = request.patch(url, data=body)
+            response = request.patch(url, **_playwright_body(body))
         elif method == "PUT":
-            response = request.put(url, data=body)
+            response = request.put(url, **_playwright_body(body))
         elif method == "DELETE":
             response = request.delete(url)
         else:
@@ -153,4 +180,31 @@ def _normalize_network_response(payload: Any, manifest_op: dict, query: dict) ->
                 return {key: value, **meta}
 
     resource = manifest_op.get("name", "resource").split(".")[0]
+    if isinstance(payload, dict) and payload.get("id") is not None:
+        return {resource: payload, **payload}
     return {resource: payload}
+
+
+def _flatten_json_body(body: dict) -> dict:
+    if not isinstance(body, dict):
+        return {}
+    flat = dict(body)
+    for key in ("member", "class_session", "membership", "enrollment"):
+        nested = flat.pop(key, None)
+        if isinstance(nested, dict):
+            flat = {**nested, **flat}
+    expanded = {}
+    for key, value in flat.items():
+        match = re.match(r"^(\w+)\[(\w+)\]$", str(key))
+        if match:
+            expanded[match.group(2)] = value
+        else:
+            expanded[key] = value
+    return expanded
+
+
+def _playwright_body(body: dict) -> dict:
+    return {
+        "headers": {"Content-Type": "application/json"},
+        "data": json.dumps(body or {}),
+    }

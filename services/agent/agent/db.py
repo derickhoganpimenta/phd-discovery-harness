@@ -2,7 +2,10 @@
 
 from __future__ import annotations
 
+import json
 import os
+import urllib.error
+import urllib.request
 from contextlib import contextmanager
 from datetime import datetime, timezone
 
@@ -55,7 +58,48 @@ def fetch_discovery_run(session: Session, run_id: int) -> dict | None:
         """),
         {"id": run_id},
     ).mappings().first()
-    return dict(row) if row else None
+    if not row:
+        return None
+    return overlay_platform_secrets(dict(row))
+
+
+SECRET_OVERLAY_KEYS = (
+    "target_login_email",
+    "target_login_password",
+    "target_login_url",
+    "target_forward_headers_json",
+    "agent_llm_api_key",
+)
+
+
+def overlay_platform_secrets(run: dict) -> dict:
+    """Replace Rails-encrypted SQL values with decrypted fields from the platform."""
+    platform = os.environ.get("PLATFORM_URL", "").rstrip("/")
+    if not platform or not run.get("id"):
+        return run
+
+    url = f"{platform}/internal/discovery_runs/{run['id']}/config"
+    token = os.environ.get("INTERNAL_API_TOKEN", "dev-internal-token")
+    request = urllib.request.Request(
+        url,
+        headers={
+            "X-Internal-Token": token,
+            "User-Agent": (
+                "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) "
+                "AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36"
+            ),
+        },
+    )
+    try:
+        with urllib.request.urlopen(request, timeout=10) as response:
+            payload = json.loads(response.read().decode())
+    except (urllib.error.URLError, TimeoutError, json.JSONDecodeError, OSError):
+        return run
+
+    for key in SECRET_OVERLAY_KEYS:
+        if payload.get(key) is not None:
+            run[key] = payload[key]
+    return run
 
 
 def log_event(session: Session, run_id: int, level: str, event_type: str, message: str, **kwargs):

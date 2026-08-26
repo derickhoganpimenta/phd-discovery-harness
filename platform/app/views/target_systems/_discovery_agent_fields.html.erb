@@ -2,11 +2,6 @@
   <strong class="mb-3 block">Discovery &amp; agent</strong>
   <div class="grid grid-cols-1 gap-4 md:grid-cols-2">
     <div>
-      <%= f.label :browser_channel, "Browser engine", class: "form-label" %>
-      <%= f.select :browser_channel, TargetSystem.browser_channel_options, {}, class: "form-select" %>
-      <div class="form-text">Chrome may reduce bot detection on external targets. Docker images install Chromium by default; rebuild with <code>INSTALL_PLAYWRIGHT_CHROME=true</code> for Chrome.</div>
-    </div>
-    <div>
       <%= f.label :ui_surface_hint, "UI surface hint", class: "form-label" %>
       <%= f.select :ui_surface_hint, TargetSystem.ui_surface_hints.keys, {}, class: "form-select" %>
     </div>

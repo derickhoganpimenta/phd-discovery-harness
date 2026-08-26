@@ -89,6 +89,7 @@ class TestCreateSession:
         body = response.json()
         assert body["type"] == "target_session"
         assert body["token"] == "pilot-app:admin@example.com"
+        assert body["browser_channel"] == "chromium"
         mock_browser["login"].assert_called_once()
 
     def test_create_session_404_for_unknown_slug(self, client, mock_get_target):
@@ -118,6 +119,18 @@ class TestCreateSession:
     def test_create_session_requires_credentials_when_target_has_login(self, client, mock_get_target, mock_browser, sample_target):
         response = client.post(f"/{sample_target['slug']}/v1/session", json={})
         assert response.status_code == 400
+
+    def test_create_session_honors_browser_channel(self, client, mock_get_target, mock_browser, sample_target):
+        response = client.post(
+            f"/{sample_target['slug']}/v1/session",
+            json={"email": "admin@example.com", "password": "secret", "browser_channel": "chrome"},
+        )
+        assert response.status_code == 200
+        body = response.json()
+        assert body["token"] == "pilot-app:admin@example.com:chrome"
+        assert body["browser_channel"] == "chrome"
+        mock_browser["login"].assert_called_once()
+        assert mock_browser["login"].call_args.kwargs["browser_channel"] == "chrome"
 
 
 class TestListMembers:
