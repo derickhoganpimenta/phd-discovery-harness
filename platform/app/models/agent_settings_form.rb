@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-class AgentSettings
+class AgentSettingsForm
   include ActiveModel::Model
   include ActiveModel::Attributes
 
