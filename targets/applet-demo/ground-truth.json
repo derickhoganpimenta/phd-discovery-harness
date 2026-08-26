@@ -1,0 +1,9 @@
+{
+  "version": "applet-demo-1",
+  "entities": ["Member"],
+  "operations": ["member.list"],
+  "operation_aliases": {},
+  "parameters": {},
+  "transitions": [],
+  "side_effects": []
+}

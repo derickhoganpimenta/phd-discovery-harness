@@ -16,7 +16,9 @@
       <nav class="mb-6 bg-blue-600 text-white">
         <div class="mx-auto flex max-w-6xl items-center justify-between px-4 py-3">
           <%= link_to "PhD Discovery Harness", dashboard_path, class: "text-lg font-semibold text-white no-underline hover:text-white/90" %>
-          <div class="flex items-center gap-3">
+          <div class="flex flex-wrap items-center gap-4">
+            <%= link_to "Agent & LLM", settings_agent_path, class: "text-sm text-white/90 hover:text-white" %>
+            <%= link_to "Observability", ENV.fetch("GRAFANA_URL", "http://localhost:3000"), class: "text-sm text-white/90 hover:text-white", target: "_blank", rel: "noopener" %>
             <span class="text-sm text-white/70"><%= current_user.email %></span>
             <%= button_to "Sign out", session_path, method: :delete, class: "btn btn-sm btn-outline-light" %>
           </div>

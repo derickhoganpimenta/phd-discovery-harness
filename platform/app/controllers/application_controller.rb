@@ -5,7 +5,7 @@ class ApplicationController < ActionController::Base
 
   before_action :require_login, unless: :public_controller?
 
-  allow_browser versions: :modern unless Rails.env.test?
+  allow_browser versions: :modern, unless: :public_controller? unless Rails.env.test?
 
   private
 

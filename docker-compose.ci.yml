@@ -1,0 +1,78 @@
+services:
+  postgres:
+    image: postgres:16
+    environment:
+      POSTGRES_USER: harness
+      POSTGRES_PASSWORD: harness
+      POSTGRES_DB: harness_development
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U harness"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  redis:
+    image: redis:7-alpine
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  smoke-target:
+    build:
+      context: ./targets/smoke-pilot
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:3000/health')"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  platform:
+    build:
+      context: ./platform
+      dockerfile: Dockerfile.dev
+    command: bash -c "bin/rails db:prepare && bin/rails server -b 0.0.0.0 -p 4000"
+    environment:
+      RAILS_ENV: development
+      DATABASE_URL: postgres://harness:harness@postgres:5432/harness_development
+      REDIS_URL: redis://redis:6379/0
+      GATEWAY_URL: http://gateway:5000
+      API_HOST: api.localhost
+      CADDY_PORT: "8080"
+      INTERNAL_API_TOKEN: dev-internal-token
+      SMOKE_TARGET_URL: http://smoke-target:3000
+      ACTIVE_RECORD_ENCRYPTION_PRIMARY_KEY: dev-primary-key-32chars-long!!
+      ACTIVE_RECORD_ENCRYPTION_DETERMINISTIC_KEY: dev-deterministic-key-32chars!!
+      ACTIVE_RECORD_ENCRYPTION_KEY_DERIVATION_SALT: dev-salt-key
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+
+  gateway:
+    build:
+      context: ./gateway
+      dockerfile: Dockerfile
+      args:
+        INSTALL_PLAYWRIGHT_CHROME: ${INSTALL_PLAYWRIGHT_CHROME:-true}
+    command: uvicorn main:app --host 0.0.0.0 --port 5000
+    environment:
+      DATABASE_URL: postgres://harness:harness@postgres:5432/harness_development
+      REDIS_URL: redis://redis:6379/1
+      KAFKA_RELOAD_ENABLED: "false"
+      PLATFORM_URL: http://platform:4000
+      API_HOST: api.localhost
+      BROWSER_CHANNEL: chromium
+    ports:
+      - "5001:5000"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      smoke-target:
+        condition: service_healthy
+      platform:
+        condition: service_started

@@ -103,6 +103,7 @@
           <div class="flex flex-wrap gap-2">
             <%= link_to "Download Postman collection", download_postman_target_system_path(@target), class: "btn btn-sm btn-outline-primary" %>
             <%= link_to "Open Postman JSON", @target.postman_url, class: "btn btn-sm btn-outline-secondary", target: "_blank", rel: "noopener" %>
+            <%= link_to "Evaluation reports", target_system_evaluation_reports_path(@target), class: "btn btn-sm btn-outline-secondary" %>
           </div>
         </div>
       </div>
@@ -160,6 +161,10 @@
         </div>
         <div class="card-body text-sm">
           <p><strong>Access mode:</strong> <%= @target.access_mode %></p>
+          <p><strong>Browser:</strong> <%= @target.browser_channel_label %></p>
+          <p class="text-xs text-slate-500">Used for discovery and generated API calls.</p>
+          <p><strong>UI surface:</strong> <%= @target.ui_surface_hint %></p>
+          <p><strong>Resolved discovery:</strong> <%= @target.resolved_discovery_config[:discovery_mode] %> · model <%= @target.resolved_discovery_config[:llm_model] || "heuristic" %></p>
           <p><strong>Context prompt:</strong><br><%= @target.context_prompt.presence || "—" %></p>
         </div>
       </div>

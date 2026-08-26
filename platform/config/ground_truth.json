@@ -1,0 +1,72 @@
+{
+  "version": "2026-08-26",
+  "entities": [
+    "User",
+    "Member",
+    "MembershipPlan",
+    "Membership",
+    "ClassSession",
+    "Enrollment",
+    "NotificationLog"
+  ],
+  "operations": [
+    "member.list",
+    "member.search",
+    "member.view",
+    "member.create",
+    "member.update",
+    "membership.view",
+    "membership.suspend",
+    "membership.reactivate",
+    "membership.cancel",
+    "class_session.list",
+    "class_session.view",
+    "class_session.create",
+    "class_session.update",
+    "class_session.cancel",
+    "enrollment.create",
+    "enrollment.cancel",
+    "notification_log.list"
+  ],
+  "operation_aliases": {
+    "member.search": "member.list"
+  },
+  "parameters": {
+    "member.list": [
+      { "name": "q", "required": false, "type": "string" },
+      { "name": "page", "required": false, "type": "integer" },
+      { "name": "per_page", "required": false, "type": "integer" }
+    ],
+    "member.create": [
+      { "name": "first_name", "required": true, "type": "string" },
+      { "name": "last_name", "required": true, "type": "string" },
+      { "name": "email", "required": true, "type": "string" },
+      { "name": "phone", "required": false, "type": "string" },
+      { "name": "status", "required": false, "type": "string" }
+    ],
+    "membership.suspend": [
+      { "name": "reason", "required": true, "type": "string" }
+    ],
+    "class_session.cancel": [
+      { "name": "cancellation_reason", "required": true, "type": "string" },
+      { "name": "notify_members", "required": false, "type": "boolean" }
+    ],
+    "enrollment.create": [
+      { "name": "member_id", "required": true, "type": "integer" }
+    ]
+  },
+  "transitions": [
+    { "entity": "Membership", "from": "active", "action": "membership.suspend", "to": "suspended" },
+    { "entity": "Membership", "from": "suspended", "action": "membership.reactivate", "to": "active" },
+    { "entity": "Membership", "from": "active", "action": "membership.cancel", "to": "cancelled" },
+    { "entity": "ClassSession", "from": "scheduled", "action": "class_session.cancel", "to": "cancelled" },
+    { "entity": "Enrollment", "from": "confirmed", "action": "enrollment.cancel", "to": "cancelled" }
+  ],
+  "side_effects": [
+    {
+      "trigger": "class_session.cancel",
+      "expect": "notification_log.list",
+      "description": "Cancel class with notify_members creates NotificationLog entries"
+    }
+  ]
+}

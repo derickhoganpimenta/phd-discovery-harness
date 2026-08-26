@@ -4,6 +4,56 @@
 
 - Docker & Docker Compose
 - [`phd-pilot-base`](../phd-pilot-base) running on port 3000
+- Optional SPA target: [`phd-pilot-next-js`](../phd-pilot-next-js) on port 3001
+- Optional applet target: [`phd-pilot-java-applet`](../phd-pilot-java-applet) on port 3002 (legacy Java applet)
+
+## Observability (optional)
+
+```bash
+docker compose --profile observability up -d
+```
+
+| Service | URL |
+|---------|-----|
+| Dozzle (container logs) | http://localhost:9999 |
+| Grafana | http://localhost:3000 (admin / harness-dev) |
+| Prometheus | http://localhost:9090 |
+
+Gateway exposes Prometheus metrics at `http://localhost:5001/metrics`.
+
+Platform navbar links to Grafana when `GRAFANA_URL` is set (default `http://localhost:3000`).
+
+## Experiment protocol
+
+See [`docs/experiment-protocol.md`](experiment-protocol.md) for reproducible evaluation runs, discovery modes, and batch aggregation.
+
+## External targets
+
+See [`docs/external-targets.md`](external-targets.md) for Cloudflare staging and the spa-demo second target.
+
+## Browser engine (Chromium vs Google Chrome)
+
+When you **Register target**, choose **Chromium** (default) or **Google Chrome**. The same engine is used for discovery and for every generated API call. You can change it later on Edit.
+
+| Environment | Chromium | Google Chrome |
+|-------------|----------|---------------|
+| Docker (default image) | Yes — always installed | No — requires rebuild |
+| Mac/Linux (native Python) | Yes — via `playwright install chromium` | Yes — if Chrome is installed on the host |
+
+**Docker with Chrome** (optional, for external/Cloudflare targets):
+
+```bash
+INSTALL_PLAYWRIGHT_CHROME=true docker compose build agent-worker gateway
+docker compose up -d
+```
+
+Set **Browser engine → Google Chrome** on Register target (or Edit), or use global fallback `BROWSER_CHANNEL=chrome` in `.env`.
+
+If Chrome is selected but not installed in the container, discovery fails with: *Google Chrome not installed in agent-worker; use Chromium or rebuild image with Chrome*.
+
+## Agent & LLM settings
+
+Configure provider, model, and API key at **Agent & LLM** in the navbar (`/settings/agent`). Target-specific overrides are available on target registration/edit forms.
 
 ## Quick start
 
@@ -78,6 +128,23 @@ docker compose exec platform bin/rails harness:evaluate[your-slug]
 ```
 
 Ground truth is **not** fed to the discovery agent — evaluation uses the built-in benchmark operation set aligned with `phd-pilot-base/docs/ground-truth.md`.
+
+## Generated API smoke
+
+Local stack (ready targets):
+
+```bash
+docker compose exec platform bin/rails harness:smoke
+# or one slug: docker compose exec platform bin/rails harness:smoke[pilot-next-js]
+```
+
+CI runs the same CRUD checks against `targets/smoke-pilot` on Chromium and Google Chrome:
+
+```bash
+docker compose -f docker-compose.ci.yml up -d --build
+docker compose -f docker-compose.ci.yml exec platform bin/rails harness:seed_smoke
+docker compose -f docker-compose.ci.yml exec platform bin/rails harness:smoke[smoke-pilot]
+```
 
 ## Run tests (Docker)
 

@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Legacy Applet Demo</title>
+</head>
+<body>
+  <h1>Legacy Java Applet Shell</h1>
+  <applet code="LegacyMembersApp" archive="legacy-members.jar" width="600" height="400">
+    <param name="backendUrl" value="/api/legacy/members.json" />
+  </applet>
+  <p id="status">Applet shell — API traffic simulated below (native applets are not DOM-automatable).</p>
+  <script>
+    fetch('/api/legacy/members.json')
+      .then(r => r.json())
+      .then(data => {
+        document.getElementById('status').textContent =
+          'Backend API reachable: ' + data.members.length + ' members';
+      });
+  </script>
+</body>
+</html>

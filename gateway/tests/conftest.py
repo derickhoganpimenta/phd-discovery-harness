@@ -16,6 +16,7 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(__file__)))
 
 import config_loader
 import main
+import operation_executor
 from browser_adapter import SESSIONS
 
 
@@ -82,12 +83,13 @@ def mock_get_target(monkeypatch, sample_target):
 
     monkeypatch.setattr(main, "get_target", _mock)
     monkeypatch.setattr(config_loader, "get_target", _mock)
+    monkeypatch.setattr(operation_executor, "get_target", _mock)
     return _mock
 
 
 @pytest.fixture
 def mock_browser(monkeypatch, sample_target):
-    def _login(slug, target, email=None, password=None):
+    def _login(slug, target, email=None, password=None, browser_channel=None):
         if (
             target.get("target_login_email")
             and target.get("target_login_password")
@@ -97,7 +99,13 @@ def mock_browser(monkeypatch, sample_target):
             raise ValueError("email and password are required for this target")
         resolved_email = email or "admin@example.com"
         token = f"{slug}:{resolved_email}"
-        SESSIONS[token] = {"cookies": [], "base_url": target["normalized_url"]}
+        if browser_channel:
+            token = f"{token}:{browser_channel}"
+        SESSIONS[token] = {
+            "cookies": [],
+            "base_url": target["normalized_url"],
+            "browser_channel": browser_channel or "chromium",
+        }
         return token
 
     def _execute(token, method, rel_path, *, query=None, body=None):

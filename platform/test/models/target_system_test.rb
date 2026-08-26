@@ -73,6 +73,41 @@ class TargetSystemTest < ActiveSupport::TestCase
     assert_equal "top-secret", reloaded.target_login_password
   end
 
+  test "browser_channel defaults to chromium" do
+    target = TargetSystem.new(
+      name: "Browser Default",
+      normalized_url: "http://localhost:3030",
+      owner: users(:one)
+    )
+    assert target.valid?
+    assert target.chromium?
+  end
+
+  test "browser_channel accepts chrome" do
+    target = TargetSystem.create!(
+      name: "Chrome Target",
+      normalized_url: "http://localhost:3031",
+      owner: users(:one),
+      browser_channel: :chrome
+    )
+    assert target.chrome?
+    assert_equal "Google Chrome", target.browser_channel_label
+  end
+
+  test "browser_channel_label is Chromium by default" do
+    target = TargetSystem.new(
+      name: "Browser Default",
+      normalized_url: "http://localhost:3032",
+      owner: users(:one)
+    )
+    assert_equal "Chromium", target.browser_channel_label
+  end
+
+  test "resolved_discovery_config includes browser_channel" do
+    target = target_systems(:one)
+    assert_equal "chromium", target.resolved_discovery_config[:browser_channel]
+  end
+
   test "api_base_url uses default host" do
     target = target_systems(:one)
     assert_includes target.api_base_url, "api.localhost"

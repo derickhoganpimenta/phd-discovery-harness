@@ -9,6 +9,7 @@
         <div><%= f.label :name, class: "form-label" %><%= f.text_field :name, class: "form-control", required: true %></div>
         <div><%= f.label :slug, "Slug (URL path)", class: "form-label" %><%= f.text_field :slug, class: "form-control", placeholder: "auto-generated if blank" %></div>
         <div class="md:col-span-2"><%= f.label :normalized_url, "Target URL", class: "form-label" %><%= f.url_field :normalized_url, class: "form-control", required: true, placeholder: "http://host.docker.internal:3000" %></div>
+        <%= render "browser_engine_fields", f: f %>
 
         <div class="md:col-span-2" data-controller="target-auth">
           <div class="rounded-lg border border-slate-200 bg-white p-4">
@@ -36,6 +37,9 @@
           </div>
         </div>
 
+        <div class="md:col-span-2">
+          <%= render "discovery_agent_fields", f: f %>
+        </div>
         <div class="md:col-span-2">
           <%= f.label :context_prompt, "Agent context prompt", class: "form-label" %>
           <%= f.text_area :context_prompt, class: "form-control", rows: 3, placeholder: "Membership and class management portal for a gym..." %>

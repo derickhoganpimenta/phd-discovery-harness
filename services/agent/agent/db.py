@@ -2,7 +2,10 @@
 
 from __future__ import annotations
 
+import json
 import os
+import urllib.error
+import urllib.request
 from contextlib import contextmanager
 from datetime import datetime, timezone
 
@@ -36,15 +39,67 @@ def fetch_discovery_run(session: Session, run_id: int) -> dict | None:
             SELECT dr.id, dr.target_system_id, dr.exploration_level, dr.status,
                    ts.slug, ts.normalized_url, ts.target_login_email, ts.target_login_password,
                    ts.target_login_url, ts.access_mode, ts.context_prompt, ts.allow_temp_record_probing,
-                   ts.name AS target_name, u.email AS owner_email
+                   ts.name AS target_name, ts.browser_channel, ts.discovery_mode, ts.llm_inference_enabled,
+                   ts.llm_model_override, ts.max_list_pages_override, ts.target_forward_headers_json,
+                   ts.ui_surface_hint,
+                   u.email AS owner_email,
+                   ast.llm_provider AS agent_llm_provider,
+                   ast.llm_model AS agent_llm_model,
+                   ast.llm_api_key AS agent_llm_api_key,
+                   ast.llm_api_base AS agent_llm_api_base,
+                   ast.default_discovery_mode AS agent_default_discovery_mode,
+                   ast.default_max_list_pages AS agent_default_max_list_pages,
+                   ast.default_max_agent_steps AS agent_default_max_agent_steps
             FROM discovery_runs dr
             JOIN target_systems ts ON ts.id = dr.target_system_id
             JOIN users u ON u.id = ts.owner_id
+            LEFT JOIN agent_settings ast ON ast.user_id = u.id
             WHERE dr.id = :id
         """),
         {"id": run_id},
     ).mappings().first()
-    return dict(row) if row else None
+    if not row:
+        return None
+    return overlay_platform_secrets(dict(row))
+
+
+SECRET_OVERLAY_KEYS = (
+    "target_login_email",
+    "target_login_password",
+    "target_login_url",
+    "target_forward_headers_json",
+    "agent_llm_api_key",
+)
+
+
+def overlay_platform_secrets(run: dict) -> dict:
+    """Replace Rails-encrypted SQL values with decrypted fields from the platform."""
+    platform = os.environ.get("PLATFORM_URL", "").rstrip("/")
+    if not platform or not run.get("id"):
+        return run
+
+    url = f"{platform}/internal/discovery_runs/{run['id']}/config"
+    token = os.environ.get("INTERNAL_API_TOKEN", "dev-internal-token")
+    request = urllib.request.Request(
+        url,
+        headers={
+            "X-Internal-Token": token,
+            "User-Agent": (
+                "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) "
+                "AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36"
+            ),
+        },
+    )
+    try:
+        with urllib.request.urlopen(request, timeout=10) as response:
+            payload = json.loads(response.read().decode())
+    except (urllib.error.URLError, TimeoutError, json.JSONDecodeError, OSError):
+        return run
+
+    for key in SECRET_OVERLAY_KEYS:
+        if payload.get(key) is not None:
+            run[key] = payload[key]
+    return run
 
 
 def log_event(session: Session, run_id: int, level: str, event_type: str, message: str, **kwargs):

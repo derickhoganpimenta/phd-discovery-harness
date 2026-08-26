@@ -1,0 +1,23 @@
+<fieldset class="md:col-span-2 w-full rounded-lg border border-slate-200 bg-white p-4">
+  <legend class="mb-1 text-sm font-semibold text-slate-900">Browser engine</legend>
+  <p class="mb-3 text-sm text-slate-500">
+    Used for discovery and for every generated API call against this target.
+    Choose now; you can change it later on this target.
+  </p>
+  <div class="grid grid-cols-1 gap-3 md:grid-cols-2">
+    <label class="flex cursor-pointer items-start gap-3 rounded-lg border border-slate-200 p-3 has-[:checked]:border-blue-500 has-[:checked]:bg-blue-50">
+      <%= f.radio_button :browser_channel, "chromium", class: "form-radio" %>
+      <span>
+        <strong class="block text-sm text-slate-900">Chromium</strong>
+        <span class="text-xs text-slate-500">Playwright default. Works in Docker without extra install.</span>
+      </span>
+    </label>
+    <label class="flex cursor-pointer items-start gap-3 rounded-lg border border-slate-200 p-3 has-[:checked]:border-blue-500 has-[:checked]:bg-blue-50">
+      <%= f.radio_button :browser_channel, "chrome", class: "form-radio" %>
+      <span>
+        <strong class="block text-sm text-slate-900">Google Chrome</strong>
+        <span class="text-xs text-slate-500">Can reduce bot detection. Requires Chrome in the agent/gateway image (<code>INSTALL_PLAYWRIGHT_CHROME=true</code>).</span>
+      </span>
+    </label>
+  </div>
+</fieldset>

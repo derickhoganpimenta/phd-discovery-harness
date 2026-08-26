@@ -1,0 +1,42 @@
+<h1 class="mb-6 text-2xl font-semibold text-slate-900">Agent &amp; LLM settings</h1>
+
+<div class="card">
+  <div class="card-body">
+    <%= form_with model: @form, url: settings_agent_path, method: :patch, scope: :agent_settings_form do |f| %>
+      <div class="grid grid-cols-1 gap-4 md:grid-cols-2">
+        <div>
+          <%= f.label :llm_provider, class: "form-label" %>
+          <%= f.select :llm_provider, AgentSettings.llm_providers.keys, {}, class: "form-select" %>
+        </div>
+        <div>
+          <%= f.label :llm_model, class: "form-label" %>
+          <%= f.text_field :llm_model, class: "form-control" %>
+        </div>
+        <div class="md:col-span-2">
+          <%= f.label :llm_api_key, "API key", class: "form-label" %>
+          <%= f.password_field :llm_api_key, class: "form-control", placeholder: @settings.llm_configured? ? "•••••••• (leave blank to keep)" : "sk-..." %>
+        </div>
+        <div class="md:col-span-2">
+          <%= f.label :llm_api_base, "API base URL (optional)", class: "form-label" %>
+          <%= f.url_field :llm_api_base, class: "form-control", placeholder: "https://api.openai.com/v1" %>
+        </div>
+        <div>
+          <%= f.label :default_discovery_mode, class: "form-label" %>
+          <%= f.select :default_discovery_mode, AgentSettings.default_discovery_modes.keys, {}, class: "form-select" %>
+        </div>
+        <div>
+          <%= f.label :default_max_list_pages, class: "form-label" %>
+          <%= f.number_field :default_max_list_pages, class: "form-control", min: 1, max: 10 %>
+        </div>
+        <div>
+          <%= f.label :default_max_agent_steps, class: "form-label" %>
+          <%= f.number_field :default_max_agent_steps, class: "form-control", min: 1, max: 200 %>
+        </div>
+      </div>
+      <div class="mt-4 flex flex-wrap gap-3">
+        <%= f.submit "Save settings", class: "btn btn-primary" %>
+        <%= button_to "Verify LLM", test_llm_settings_agent_path, method: :post, class: "btn btn-outline-secondary" %>
+      </div>
+    <% end %>
+  </div>
+</div>

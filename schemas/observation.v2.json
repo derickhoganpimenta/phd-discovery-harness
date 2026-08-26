@@ -1,0 +1,51 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Observation v2",
+  "type": "object",
+  "required": ["schema_version", "page_url", "action"],
+  "properties": {
+    "schema_version": { "const": 2 },
+    "sequence": { "type": "integer" },
+    "page_url": { "type": "string" },
+    "action": {
+      "type": "object",
+      "required": ["type"],
+      "properties": {
+        "type": { "enum": ["navigate", "click", "form_probe", "workflow"] },
+        "target": { "type": "string" },
+        "operation": { "type": "string" }
+      }
+    },
+    "state_before": { "type": "object" },
+    "state_after": { "type": "object" },
+    "result": {
+      "type": "object",
+      "properties": {
+        "success": { "type": "boolean" },
+        "error": { "type": "string" },
+        "side_effects": { "type": "array" }
+      }
+    },
+    "state": {
+      "type": "object",
+      "properties": {
+        "title": { "type": "string" },
+        "headings": { "type": "array", "items": { "type": "string" } },
+        "list": {
+          "type": "object",
+          "properties": {
+            "has_table": { "type": "boolean" },
+            "pagination": { "type": "object" },
+            "column_keys": { "type": "array" }
+          }
+        },
+        "fields": { "type": "array" },
+        "payload_template": { "type": "object" },
+        "entity_status": { "type": "string" },
+        "network": { "type": "array" },
+        "ui_surface": { "type": "string" }
+      }
+    },
+    "evidence_ref": { "type": "string" }
+  }
+}

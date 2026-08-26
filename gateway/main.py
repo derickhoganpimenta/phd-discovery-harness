@@ -11,14 +11,18 @@ from typing import Any
 import redis
 from fastapi import Body, FastAPI, Header, HTTPException, Request
 from fastapi.openapi.docs import get_swagger_ui_html
-from fastapi.responses import JSONResponse
+from fastapi.responses import JSONResponse, PlainTextResponse
 from kafka import KafkaConsumer
 
 from access_log import log_access_request
-from browser_adapter import login_target, resolve_target_session
+from browser_adapter import SESSIONS, login_target, resolve_target_session
 from config_loader import get_target, invalidate_cache
 from errors import TargetValidationError
+from logging_config import configure_logging
+from metrics import record_request, render_metrics
 from operation_executor import execute_operation
+
+configure_logging()
 
 app = FastAPI(title="PhD Discovery API Gateway", docs_url=None)
 redis_client = redis.from_url(os.environ.get("REDIS_URL", "redis://localhost:6379/1"))
@@ -26,7 +30,12 @@ redis_client = redis.from_url(os.environ.get("REDIS_URL", "redis://localhost:637
 
 @app.middleware("http")
 async def access_log_middleware(request: Request, call_next):
-    return await log_access_request(request, call_next)
+    if request.url.path == "/metrics":
+        return await call_next(request)
+    started = time.time()
+    response = await log_access_request(request, call_next)
+    record_request(status_code=response.status_code, duration_seconds=time.time() - started)
+    return response
 
 
 def rate_limit(key: str, limit: int = 60, window: int = 60):
@@ -83,6 +92,11 @@ def health():
     return {"status": "ok"}
 
 
+@app.get("/metrics")
+def metrics():
+    return PlainTextResponse(render_metrics(), media_type="text/plain; version=0.0.4")
+
+
 @app.get("/{slug}/docs")
 def swagger_docs(slug: str):
     target = get_target(slug)
@@ -120,12 +134,23 @@ def create_session(
         raise HTTPException(status_code=404, detail="Unknown target")
     verify_platform_key(target, x_platform_api_key)
     try:
-        token = login_target(slug, target, payload.get("email"), payload.get("password"))
+        token = login_target(
+            slug,
+            target,
+            payload.get("email"),
+            payload.get("password"),
+            browser_channel=payload.get("browser_channel"),
+        )
     except ValueError as exc:
         raise HTTPException(status_code=400, detail=str(exc)) from exc
     except Exception as exc:
         raise HTTPException(status_code=502, detail=f"Target login failed: {exc}") from exc
-    return {"token": token, "type": "target_session"}
+    session = SESSIONS.get(token) or {}
+    return {
+        "token": token,
+        "type": "target_session",
+        "browser_channel": session.get("browser_channel", "chromium"),
+    }
 
 
 @app.api_route("/{slug}/v1/{path:path}", methods=["GET", "POST", "PATCH", "PUT", "DELETE"])

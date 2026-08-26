@@ -1,0 +1,7 @@
+{
+  "name": "spa-demo",
+  "private": true,
+  "scripts": {
+    "dev": "npx --yes serve public -l 3001"
+  }
+}
