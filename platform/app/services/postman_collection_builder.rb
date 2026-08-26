@@ -123,18 +123,19 @@ class PostmanCollectionBuilder
   def self.example_from_schema(schema)
     example = {}
     schema.fetch("properties", {}).each do |name, meta|
-      example[name] = case meta["type"]
-                      when "integer" then 1
-                      when "boolean" then false
-                      else
-                        if meta["format"] == "email"
-                          "user@example.com"
-                        elsif meta["format"] == "date-time"
-                          "2030-01-15T10:00:00"
-                        else
-                          name.tr("_", " ").split.map(&:capitalize).join(" ")
-                        end
-                      end
+      example[name] =
+        case meta["type"]
+        when "integer" then 1
+        when "boolean" then false
+        else
+          if meta["format"] == "email"
+            "user@example.com"
+          elsif meta["format"] == "date-time"
+            "2030-01-15T10:00:00"
+          else
+            name.tr("_", " ").split.map(&:capitalize).join(" ")
+          end
+        end
     end
     example
   end

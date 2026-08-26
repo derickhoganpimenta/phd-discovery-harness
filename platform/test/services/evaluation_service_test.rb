@@ -57,7 +57,7 @@ class EvaluationServiceTest < ActiveSupport::TestCase
 
   test "transition_metrics_for scores discovered transitions" do
     ground_truth = EvaluationService.load_ground_truth
-    discovered = [{ "entity" => "Membership", "from" => "active", "action" => "membership.suspend", "to" => "suspended" }]
+    discovered = [ { "entity" => "Membership", "from" => "active", "action" => "membership.suspend", "to" => "suspended" } ]
     metrics = EvaluationService.transition_metrics_for(discovered, ground_truth)
     assert metrics[:f1] >= 0.0
   end

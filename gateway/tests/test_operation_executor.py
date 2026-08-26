@@ -10,6 +10,11 @@ import operation_executor
 from browser_adapter import SESSIONS
 
 
+@pytest.fixture(autouse=True)
+def mock_get_target(monkeypatch):
+    monkeypatch.setattr(operation_executor, "get_target", lambda _slug: None)
+
+
 class TestExecuteOperation:
     def setup_method(self):
         SESSIONS.clear()

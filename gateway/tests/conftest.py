@@ -16,6 +16,7 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(__file__)))
 
 import config_loader
 import main
+import operation_executor
 from browser_adapter import SESSIONS
 
 
@@ -82,6 +83,7 @@ def mock_get_target(monkeypatch, sample_target):
 
     monkeypatch.setattr(main, "get_target", _mock)
     monkeypatch.setattr(config_loader, "get_target", _mock)
+    monkeypatch.setattr(operation_executor, "get_target", _mock)
     return _mock
 
 
