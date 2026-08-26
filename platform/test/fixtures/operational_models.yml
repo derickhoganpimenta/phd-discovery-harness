@@ -1,0 +1,9 @@
+one:
+  discovery_run: one
+  model_json:
+    entities:
+      - name: Member
+      - name: User
+    operations:
+      - name: member.list
+      - name: member.view

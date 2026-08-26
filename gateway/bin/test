@@ -1,0 +1,9 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+cd "$(dirname "$0")/.."
+
+export KAFKA_RELOAD_ENABLED="${KAFKA_RELOAD_ENABLED:-false}"
+
+pip install -r requirements-dev.txt -q
+exec pytest -v "$@"

@@ -1,0 +1,49 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+ROOT="$(cd "$(dirname "$0")/.." && pwd)"
+cd "$ROOT"
+
+run_gateway() {
+  docker compose exec -T gateway bin/test "$@"
+}
+
+run_platform() {
+  docker compose exec -T platform bin/test "$@"
+}
+
+usage() {
+  cat <<EOF
+Usage: bin/test [gateway|platform|all]
+
+Runs the test suite inside Docker containers (stack must be up: docker compose up -d).
+
+  gateway   FastAPI gateway tests (pytest)
+  platform  Rails platform tests (Minitest + system tests)
+  all       Both (default)
+EOF
+}
+
+target="${1:-all}"
+
+case "$target" in
+  gateway)
+    run_gateway "${@:2}"
+    ;;
+  platform)
+    run_platform "${@:2}"
+    ;;
+  all)
+    run_gateway
+    echo
+    run_platform
+    ;;
+  -h|--help|help)
+    usage
+    ;;
+  *)
+    echo "Unknown target: $target" >&2
+    usage >&2
+    exit 1
+    ;;
+esac

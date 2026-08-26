@@ -1,0 +1,156 @@
+services:
+  postgres:
+    image: postgres:16
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-harness}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-harness}
+      POSTGRES_DB: ${POSTGRES_DB:-harness_development}
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-harness}"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  redis:
+    image: redis:7-alpine
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+
+  redpanda:
+    image: redpandadata/redpanda:v24.2.4
+    command:
+      - redpanda
+      - start
+      - --overprovisioned
+      - --smp=1
+      - --memory=512M
+      - --reserve-memory=0M
+      - --node-id=0
+      - --check=false
+      - --kafka-addr=PLAINTEXT://0.0.0.0:9092
+      - --advertise-kafka-addr=PLAINTEXT://redpanda:9092
+    healthcheck:
+      test: ["CMD", "rpk", "cluster", "health"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  redpanda-init:
+    image: redpandadata/redpanda:v24.2.4
+    depends_on:
+      redpanda:
+        condition: service_healthy
+    entrypoint: ["/bin/sh", "-c"]
+    command:
+      - |
+        rpk topic create discovery.requested discovery.progress discovery.completed discovery.failed discovery.blocked gateway.reload api.access --brokers redpanda:9092 || true
+
+  platform:
+    build:
+      context: ./platform
+      dockerfile: Dockerfile.dev
+    command: bash -c "bundle install && bin/rails db:prepare && bin/rails tailwindcss:build && (bin/rails tailwindcss:watch &) && bin/rails server -b 0.0.0.0 -p 4000"
+    volumes:
+      - ./platform:/rails
+      - platform_bundle:/usr/local/bundle
+      - harness_storage:/rails/storage
+    environment:
+      RAILS_ENV: development
+      DATABASE_URL: postgres://${POSTGRES_USER:-harness}:${POSTGRES_PASSWORD:-harness}@postgres:5432/${POSTGRES_DB:-harness_development}
+      TEST_DATABASE_URL: postgres://${POSTGRES_USER:-harness}:${POSTGRES_PASSWORD:-harness}@postgres:5432/harness_test
+      REDIS_URL: redis://redis:6379/0
+      KAFKA_BROKERS: redpanda:9092
+      GATEWAY_URL: http://gateway:5000
+      PLATFORM_HOST: app.localhost
+      API_HOST: api.localhost
+      CADDY_PORT: "8080"
+      ACTION_CABLE_URL: ws://app.localhost:8080/cable
+      INTERNAL_API_TOKEN: ${INTERNAL_API_TOKEN:-dev-internal-token}
+      ACTIVE_RECORD_ENCRYPTION_PRIMARY_KEY: ${ACTIVE_RECORD_ENCRYPTION_PRIMARY_KEY:-dev-primary-key-32chars-long!!}
+      ACTIVE_RECORD_ENCRYPTION_DETERMINISTIC_KEY: ${ACTIVE_RECORD_ENCRYPTION_DETERMINISTIC_KEY:-dev-deterministic-key-32chars!!}
+      ACTIVE_RECORD_ENCRYPTION_KEY_DERIVATION_SALT: ${ACTIVE_RECORD_ENCRYPTION_KEY_DERIVATION_SALT:-dev-salt-key}
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      redpanda-init:
+        condition: service_completed_successfully
+    ports:
+      - "4000:4000"
+
+  agent-worker:
+    build:
+      context: ./services/agent
+      dockerfile: Dockerfile
+    command: python -m agent.consumer
+    volumes:
+      - ./services/agent:/app
+      - ./schemas:/schemas
+      - harness_storage:/storage
+    environment:
+      DATABASE_URL: postgres://${POSTGRES_USER:-harness}:${POSTGRES_PASSWORD:-harness}@postgres:5432/${POSTGRES_DB:-harness_development}
+      KAFKA_BROKERS: redpanda:9092
+      REDIS_URL: redis://redis:6379/0
+      STORAGE_PATH: /storage
+      LLM_MODEL: ${LLM_MODEL:-gpt-4o-mini}
+      OPENAI_API_KEY: ${OPENAI_API_KEY:-}
+      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
+      TARGET_NETWORK: ${TARGET_NETWORK:-host.docker.internal}
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redpanda-init:
+        condition: service_completed_successfully
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+
+  gateway:
+    build:
+      context: ./gateway
+      dockerfile: Dockerfile
+    command: uvicorn main:app --host 0.0.0.0 --port 5000 --reload
+    volumes:
+      - ./gateway:/app
+      - harness_storage:/storage
+    environment:
+      DATABASE_URL: postgres://${POSTGRES_USER:-harness}:${POSTGRES_PASSWORD:-harness}@postgres:5432/${POSTGRES_DB:-harness_development}
+      REDIS_URL: redis://redis:6379/1
+      KAFKA_BROKERS: redpanda:9092
+      PLATFORM_URL: http://platform:4000
+      API_HOST: api.localhost
+      STORAGE_PATH: /storage
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      redpanda-init:
+        condition: service_completed_successfully
+      platform:
+        condition: service_started
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    # Exposed via Caddy on :8080; host port optional for debugging
+    ports:
+      - "5001:5000"
+
+  caddy:
+    image: caddy:2-alpine
+    ports:
+      - "8080:80"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+    depends_on:
+      - platform
+      - gateway
+
+volumes:
+  postgres_data:
+  platform_bundle:
+  harness_storage:

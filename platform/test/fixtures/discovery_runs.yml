@@ -1,0 +1,17 @@
+one:
+  target_system: one
+  exploration_level: 2
+  status: 2
+  started_at: <%= 1.hour.ago %>
+  finished_at: <%= 30.minutes.ago %>
+
+pending:
+  target_system: other_owner
+  exploration_level: 2
+  status: 0
+
+running:
+  target_system: custom
+  exploration_level: 3
+  status: 1
+  started_at: <%= 10.minutes.ago %>

@@ -1,0 +1,201 @@
+<% content_for :head do %>
+  <meta name="turbo-cache-control" content="no-cache">
+<% end %>
+
+<% discovery_active = @run&.pending? || @run&.running? %>
+<div data-controller="discovery-stream"
+     data-discovery-stream-run-id-value="<%= @run&.id %>"
+     data-discovery-stream-url-value="<%= discovery_status_target_system_path(@target) %>"
+     data-discovery-stream-active-value="<%= discovery_active ? "true" : "false" %>"
+     data-discovery-stream-after-id-value="<%= @logs.last&.id.to_i %>">
+  <div class="mb-6 flex items-start justify-between gap-4">
+    <div>
+      <h1 class="mb-1 text-2xl font-semibold text-slate-900"><%= @target.name %></h1>
+      <p class="mb-0 text-slate-500"><%= @target.normalized_url %> · <code class="rounded bg-slate-100 px-1 py-0.5 text-sm"><%= @target.slug %></code></p>
+    </div>
+    <span class="badge badge-<%= @target.ready? ? 'success' : (@target.blocked? ? 'warning' : 'secondary') %> text-sm"
+          data-discovery-stream-target="statusBadge"><%= @target.status %></span>
+  </div>
+
+  <div class="grid grid-cols-1 gap-6 lg:grid-cols-3">
+    <div class="space-y-6 lg:col-span-2">
+      <div class="card">
+        <div class="card-header">
+          <div class="flex items-center gap-2">
+            <span>Discovery</span>
+            <span class="discovery-live-indicator <%= 'hidden' unless discovery_active %>" data-discovery-stream-target="liveIndicator">
+              <span class="discovery-live-dot"></span>
+              Live
+            </span>
+          </div>
+          <div data-discovery-stream-target="startButton" class="<%= 'hidden' if discovery_active %>">
+            <%= button_to "Start discovery",
+                  target_system_discovery_runs_path(@target),
+                  method: :post,
+                  class: "btn btn-sm btn-primary",
+                  form: { data: { turbo: false } } %>
+          </div>
+        </div>
+        <div class="card-body">
+          <% if @run %>
+            <p class="mb-4">
+              <strong>Latest run:</strong>
+              <span data-discovery-stream-target="runStatus"><%= @run.status %><% if @run.started_at %> (started <%= l(@run.started_at, format: :short) %>)<% end %></span>
+            </p>
+            <div class="alert alert-warning <%= 'hidden' unless @run.error_message.present? %>" data-discovery-stream-target="errorAlert">
+              <span data-discovery-stream-target="errorMessage"><%= @run.error_message %></span>
+            </div>
+          <% else %>
+            <p class="mb-4 text-slate-500">No discovery runs yet.</p>
+          <% end %>
+
+          <div class="discovery-log-shell">
+            <div class="discovery-log-header">
+              <h2 class="mb-0 text-sm font-semibold">Progress log</h2>
+              <small class="text-slate-400">Live updates via WebSocket</small>
+            </div>
+            <div class="discovery-log-panel" data-discovery-stream-target="logPanel">
+              <ul class="discovery-log-list" data-discovery-stream-target="logList">
+                <% @logs.each do |log| %>
+                  <li class="discovery-log-entry discovery-log-entry--<%= log.level %>" data-log-id="<%= log.id %>">
+                    <time class="discovery-log-time" datetime="<%= log.created_at.iso8601 %>">
+                      <%= log.created_at.strftime("%H:%M:%S") %>
+                    </time>
+                    <span class="badge discovery-log-badge discovery-log-badge--<%= log.level %>"><%= log.event_type %></span>
+                    <span class="discovery-log-message"><%= log.message %></span>
+                    <% if log.page_url.present? %>
+                      <%= link_to log.page_url, log.page_url, class: "discovery-log-link", target: "_blank", rel: "noopener" %>
+                    <% end %>
+                  </li>
+                <% end %>
+                <% if @logs.empty? %>
+                  <li class="discovery-log-empty" data-discovery-stream-empty>
+                    Waiting for discovery events…
+                  </li>
+                <% end %>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    <% if @access_report %>
+      <div class="card card-warning">
+        <div class="card-header card-header-warning">Access blocked — report for IT team</div>
+        <div class="card-body">
+          <p><strong>Block type:</strong> <%= @access_report.block_type %></p>
+          <p><%= @access_report.owner_message %></p>
+          <pre class="rounded-md bg-slate-100 p-3 text-sm" id="remediation-steps"><%= @access_report.remediation_steps %></pre>
+          <div class="flex flex-wrap gap-2">
+            <button type="button" class="btn btn-sm btn-outline-secondary" onclick="navigator.clipboard.writeText(document.getElementById('remediation-steps').innerText)">Copy report for IT team</button>
+            <%= link_to "Download evidence pack", download_access_report_target_system_path(@target), class: "btn btn-sm btn-outline-secondary" %>
+          </div>
+        </div>
+      </div>
+    <% end %>
+
+    <% if @generated_api %>
+      <div class="card">
+        <div class="card-header">Generated API</div>
+        <div class="card-body">
+          <p><strong>Base URL:</strong> <code class="rounded bg-slate-100 px-1 py-0.5 text-sm"><%= @target.api_base_url %>/v1</code></p>
+          <p><strong>Swagger:</strong> <%= link_to @target.swagger_url, @target.swagger_url, target: "_blank", rel: "noopener", class: "text-blue-600 hover:underline" %></p>
+          <div class="flex flex-wrap gap-2">
+            <%= link_to "Download Postman collection", download_postman_target_system_path(@target), class: "btn btn-sm btn-outline-primary" %>
+            <%= link_to "Open Postman JSON", @target.postman_url, class: "btn btn-sm btn-outline-secondary", target: "_blank", rel: "noopener" %>
+          </div>
+        </div>
+      </div>
+
+      <div class="card"
+           data-controller="api-access-stream"
+           data-api-access-stream-slug-value="<%= @target.slug %>"
+           data-api-access-stream-url-value="<%= api_access_logs_target_system_path(@target) %>"
+           data-api-access-stream-after-id-value="<%= @api_access_logs.last&.fetch("id", 0).to_i %>">
+        <div class="card-header">
+          <div class="flex items-center gap-2">
+            <span>API access log</span>
+            <span class="discovery-live-indicator hidden" data-api-access-stream-target="liveIndicator">
+              <span class="discovery-live-dot"></span>
+              Live
+            </span>
+          </div>
+          <small class="text-slate-500">Last ~200 requests · 1h retention</small>
+        </div>
+        <div class="card-body">
+          <div class="discovery-log-shell">
+            <div class="discovery-log-panel" data-api-access-stream-target="logPanel">
+              <ul class="discovery-log-list" data-api-access-stream-target="logList">
+                <% @api_access_logs.each do |log| %>
+                  <li class="discovery-log-entry discovery-log-entry--<%= log["level"] %>" data-log-id="<%= log["id"] %>">
+                    <time class="discovery-log-time" datetime="<%= log["created_at"] %>">
+                      <%= Time.zone.parse(log["created_at"]).strftime("%H:%M:%S") rescue log["created_at"] %>
+                    </time>
+                    <span class="badge discovery-log-badge discovery-log-badge--<%= log["level"] %>"><%= log["http_status"] || log["event_type"] %></span>
+                    <span class="discovery-log-message"><%= log["message"] %></span>
+                    <% meta = [ log["session_subject"], (log["platform_key_prefix"].present? ? "key #{log["platform_key_prefix"]}…" : nil), log["client_ip"] ].compact %>
+                    <% if meta.any? %>
+                      <span class="discovery-log-link"><%= meta.join(" · ") %></span>
+                    <% end %>
+                  </li>
+                <% end %>
+                <% if @api_access_logs.empty? %>
+                  <li class="discovery-log-empty" data-api-access-empty>
+                    Waiting for API requests…
+                  </li>
+                <% end %>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </div>
+    <% end %>
+    </div>
+
+    <div class="space-y-6">
+      <div class="card">
+        <div class="card-header">
+          <span>Settings</span>
+          <%= link_to "Edit", edit_target_system_path(@target), class: "btn btn-sm btn-outline-primary" %>
+        </div>
+        <div class="card-body text-sm">
+          <p><strong>Access mode:</strong> <%= @target.access_mode %></p>
+          <p><strong>Context prompt:</strong><br><%= @target.context_prompt.presence || "—" %></p>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">API endpoint</div>
+        <div class="card-body text-sm">
+          <p><strong>Mode:</strong> <%= @target.api_host_mode %></p>
+          <% if @target.custom? %>
+            <p><strong>Custom host:</strong> <%= @target.custom_api_host %></p>
+            <p><strong>DNS verified:</strong> <%= @target.dns_verified_at || "Not yet" %></p>
+            <pre class="rounded-md bg-slate-100 p-2 text-sm"><%= @target.dns_instructions %></pre>
+            <%= button_to "Verify DNS", verify_dns_target_system_path(@target), method: :post, class: "btn btn-sm btn-secondary" %>
+          <% end %>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">Platform API keys</div>
+        <div class="card-body">
+          <%= form_with url: target_system_api_keys_path(@target), class: "mb-4" do %>
+            <%= text_field_tag :name, nil, class: "form-control form-control-sm mb-2", placeholder: "Key name" %>
+            <%= submit_tag "Generate key", class: "btn btn-sm btn-outline-primary" %>
+          <% end %>
+          <ul class="mb-0 list-none space-y-2 p-0 text-sm">
+            <% @target.api_keys.active.each do |key| %>
+              <li class="flex items-center justify-between">
+                <span><%= key.name %> (<%= key.token_prefix %>…)</span>
+                <%= button_to "Revoke", target_system_api_key_path(@target, key), method: :delete, class: "btn-link-danger" %>
+              </li>
+            <% end %>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<%= link_to "← Dashboard", dashboard_path, class: "btn btn-link mt-4" %>

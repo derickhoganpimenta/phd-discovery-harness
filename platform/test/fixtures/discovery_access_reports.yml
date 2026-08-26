@@ -1,0 +1,11 @@
+one:
+  discovery_run: one
+  target_system: one
+  block_type: captcha
+  owner_message: Access blocked by CAPTCHA
+  remediation_steps: |-
+    1. Disable bot protection in staging
+    2. Retry discovery
+  detected_signals: {}
+  evidence_refs: {}
+  persisted_at: <%= 30.minutes.ago %>

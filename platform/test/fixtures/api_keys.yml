@@ -1,0 +1,14 @@
+active:
+  user: one
+  target_system: restricted
+  name: Default
+  token_digest: <%= Digest::SHA256.hexdigest("raw-test-token-1234567890abcdef") %>
+  token_prefix: raw-test
+
+revoked:
+  user: one
+  target_system: restricted
+  name: Revoked
+  token_digest: <%= Digest::SHA256.hexdigest("revoked-token") %>
+  token_prefix: revoked-
+  revoked_at: <%= 1.day.ago %>

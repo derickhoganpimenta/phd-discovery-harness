@@ -1,0 +1,15 @@
+:80 {
+  @app host app.localhost
+  handle @app {
+    reverse_proxy platform:4000
+  }
+
+  @api host api.localhost
+  handle @api {
+    reverse_proxy gateway:5000
+  }
+
+  handle {
+    respond "PhD Discovery Harness — use app.localhost or api.localhost (port 8080)" 200
+  }
+}

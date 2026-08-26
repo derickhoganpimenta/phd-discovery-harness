@@ -1,0 +1,23 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+cd "$(dirname "$0")/.."
+
+export RAILS_ENV=test
+export TEST_DATABASE_URL="${TEST_DATABASE_URL:-postgres://harness:harness@postgres:5432/harness_test}"
+
+echo "== Test database: ${TEST_DATABASE_URL} =="
+
+bundle check >/dev/null 2>&1 || bundle install
+
+# Prepare an isolated test database without touching harness_development.
+bin/rails db:create 2>/dev/null || true
+bin/rails db:environment:set RAILS_ENV=test
+bin/rails db:test:prepare
+
+if [[ $# -eq 0 ]]; then
+  bin/rails test
+  bin/rails test test/system
+else
+  exec bin/rails "$@"
+fi

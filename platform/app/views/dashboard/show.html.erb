@@ -1,0 +1,38 @@
+<div class="mb-6 flex items-center justify-between">
+  <h1 class="text-2xl font-semibold text-slate-900">Dashboard</h1>
+  <%= link_to "Register target", new_target_system_path, class: "btn btn-primary" %>
+</div>
+
+<% if @targets.any? %>
+  <div class="divide-y divide-slate-200 overflow-hidden rounded-lg border border-slate-200 bg-white">
+    <% @targets.each do |target| %>
+      <div class="p-4">
+        <div class="flex items-start justify-between gap-3">
+          <%= link_to target_system_path(target), class: "flex-1 text-slate-900 no-underline hover:text-blue-600" do %>
+            <div class="flex items-center justify-between gap-3">
+              <strong><%= target.name %></strong>
+              <span class="badge badge-secondary"><%= target.status %></span>
+            </div>
+            <small class="text-slate-500">
+              <%= target.normalized_url %> · <%= target.slug %>
+              <% if current_user.admin? && target.owner_id != current_user.id %>
+                · owner: <%= target.owner.email %>
+              <% end %>
+            </small>
+          <% end %>
+          <%= button_to "Remove",
+                target_system_path(target),
+                method: :delete,
+                class: "btn btn-sm btn-outline-danger shrink-0",
+                form: {
+                  data: {
+                    turbo_confirm: "Remove \"#{target.name}\"? This deletes discovery data and frees the target URL for registration."
+                  }
+                } %>
+        </div>
+      </div>
+    <% end %>
+  </div>
+<% else %>
+  <div class="alert alert-info">No target systems yet. Register your first authorized web system to start API discovery.</div>
+<% end %>

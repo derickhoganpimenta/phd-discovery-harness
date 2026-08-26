@@ -1,0 +1,50 @@
+one:
+  name: Pilot App
+  normalized_url: http://localhost:3000
+  slug: pilot-app
+  target_login_email: admin@example.com
+  target_login_password: secret
+  target_login_url: http://localhost:3000/session/new
+  owner: one
+  status: 2
+  access_mode: 0
+  api_host_mode: 0
+
+restricted:
+  name: Restricted App
+  normalized_url: http://localhost:3001
+  slug: restricted-app
+  target_login_email: admin@example.com
+  target_login_password: secret
+  target_login_url: http://localhost:3001/session/new
+  owner: one
+  status: 2
+  access_mode: 1
+  api_host_mode: 0
+
+custom:
+  name: Custom Domain App
+  normalized_url: http://localhost:3002
+  slug: custom-app
+  target_login_email: admin@example.com
+  target_login_password: secret
+  target_login_url: http://localhost:3002/session/new
+  owner: one
+  status: 0
+  access_mode: 0
+  api_host_mode: 1
+  custom_api_host: api.example.com
+  dns_verification_token: abc123token
+  custom_api_path_prefix: "/{slug}"
+
+other_owner:
+  name: Other Target
+  normalized_url: http://localhost:4000
+  slug: other-target
+  target_login_email: other@example.com
+  target_login_password: secret
+  target_login_url: http://localhost:4000/session/new
+  owner: other
+  status: 0
+  access_mode: 0
+  api_host_mode: 0

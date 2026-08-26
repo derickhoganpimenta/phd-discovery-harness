@@ -1,0 +1,20 @@
+DEFAULTS: &DEFAULTS
+  password_digest: <%= BCrypt::Password.create("password123", cost: 4) %>
+
+one:
+  <<: *DEFAULTS
+  name: Test User
+  email: user@example.com
+  role: 0
+
+admin:
+  <<: *DEFAULTS
+  name: Admin User
+  email: admin@example.com
+  role: 1
+
+other:
+  <<: *DEFAULTS
+  name: Other User
+  email: other@example.com
+  role: 0

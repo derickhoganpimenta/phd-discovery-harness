@@ -1,0 +1,188 @@
+"""Database access for discovery worker."""
+
+from __future__ import annotations
+
+import os
+from contextlib import contextmanager
+from datetime import datetime, timezone
+
+from sqlalchemy import create_engine, event, text
+from sqlalchemy.orm import Session, sessionmaker
+
+DATABASE_URL = os.environ.get(
+    "DATABASE_URL", "postgresql://harness:harness@localhost:5432/harness_development"
+).replace("postgres://", "postgresql://", 1)
+
+engine = create_engine(DATABASE_URL)
+SessionLocal = sessionmaker(bind=engine)
+
+
+@contextmanager
+def get_session():
+    session = SessionLocal()
+    try:
+        yield session
+        session.commit()
+    except Exception:
+        session.rollback()
+        raise
+    finally:
+        session.close()
+
+
+def fetch_discovery_run(session: Session, run_id: int) -> dict | None:
+    row = session.execute(
+        text("""
+            SELECT dr.id, dr.target_system_id, dr.exploration_level, dr.status,
+                   ts.slug, ts.normalized_url, ts.target_login_email, ts.target_login_password,
+                   ts.target_login_url, ts.access_mode, ts.context_prompt, ts.allow_temp_record_probing,
+                   ts.name AS target_name, u.email AS owner_email
+            FROM discovery_runs dr
+            JOIN target_systems ts ON ts.id = dr.target_system_id
+            JOIN users u ON u.id = ts.owner_id
+            WHERE dr.id = :id
+        """),
+        {"id": run_id},
+    ).mappings().first()
+    return dict(row) if row else None
+
+
+def log_event(session: Session, run_id: int, level: str, event_type: str, message: str, **kwargs):
+    level_map = {"info": 0, "warn": 1, "error": 2}
+    now = datetime.now(timezone.utc)
+    row = session.execute(
+        text("""
+            INSERT INTO discovery_run_logs
+            (discovery_run_id, level, event_type, message, details_json, screenshot_ref, page_url, http_status, created_at, updated_at)
+            VALUES (:run_id, :level, :event_type, :message, CAST(:details AS jsonb), :screenshot, :page_url, :http_status, :now, :now)
+            RETURNING id, created_at
+        """),
+        {
+            "run_id": run_id,
+            "level": level_map.get(level, 0),
+            "event_type": event_type,
+            "message": message,
+            "details": kwargs.get("details_json", "{}"),
+            "screenshot": kwargs.get("screenshot_ref"),
+            "page_url": kwargs.get("page_url"),
+            "http_status": kwargs.get("http_status"),
+            "now": now,
+        },
+    ).mappings().first()
+
+    log_payload = {
+        "id": row["id"],
+        "level": level,
+        "event_type": event_type,
+        "message": message,
+        "page_url": kwargs.get("page_url"),
+        "http_status": kwargs.get("http_status"),
+        "created_at": row["created_at"].isoformat(),
+    }
+
+    def _publish(_session):
+        from agent.kafka_bus import publish_progress_log
+
+        publish_progress_log(run_id, log_payload)
+
+    event.listen(session, "after_commit", _publish, once=True)
+
+
+def save_observation(session: Session, run_id: int, sequence: int, page_url: str, action: dict, state: dict, evidence: str | None):
+    session.execute(
+        text("""
+            INSERT INTO observations
+            (discovery_run_id, sequence, page_url, action_json, state_json, evidence_ref, created_at, updated_at)
+            VALUES (:run_id, :seq, :url, CAST(:action AS jsonb), CAST(:state AS jsonb), :evidence, :now, :now)
+        """),
+        {
+            "run_id": run_id,
+            "seq": sequence,
+            "url": page_url,
+            "action": __import__("json").dumps(action),
+            "state": __import__("json").dumps(state),
+            "evidence": evidence,
+            "now": datetime.now(timezone.utc),
+        },
+    )
+
+
+def save_access_report(session: Session, run_id: int, target_id: int, report: dict):
+    now = datetime.now(timezone.utc)
+    session.execute(
+        text("""
+            INSERT INTO discovery_access_reports
+            (discovery_run_id, target_system_id, block_type, detected_signals, evidence_refs,
+             remediation_steps, owner_message, persisted_at, created_at, updated_at)
+            VALUES (:run_id, :target_id, :block_type, CAST(:signals AS jsonb), CAST(:evidence AS jsonb),
+                    :remediation, :owner_msg, :now, :now, :now)
+        """),
+        {
+            "run_id": run_id,
+            "target_id": target_id,
+            "block_type": report["block_type"],
+            "signals": __import__("json").dumps(report.get("detected_signals", {})),
+            "evidence": __import__("json").dumps(report.get("evidence_refs", {})),
+            "remediation": report["remediation_steps"],
+            "owner_msg": report["owner_message"],
+            "now": now,
+        },
+    )
+
+
+def update_run_status(session: Session, run_id: int, status: str, failure_category: str | None = None, error: str | None = None):
+    status_map = {"pending": 0, "running": 1, "completed": 2, "failed": 3, "blocked": 4}
+    fc_map = {"access_blocked": 0, "auth_failed": 1, "timeout": 2, "internal": 3}
+    now = datetime.now(timezone.utc)
+    session.execute(
+        text("""
+            UPDATE discovery_runs SET status = :status, failure_category = :fc,
+                   error_message = :error, finished_at = CASE WHEN :status IN (2,3,4) THEN :now ELSE finished_at END,
+                   started_at = COALESCE(started_at, CASE WHEN :status = 1 THEN :now ELSE NULL END),
+                   updated_at = :now
+            WHERE id = :id
+        """),
+        {
+            "id": run_id,
+            "status": status_map[status],
+            "fc": fc_map.get(failure_category) if failure_category else None,
+            "error": error,
+            "now": now,
+        },
+    )
+
+
+def update_target_status(session: Session, target_id: int, status: str):
+    status_map = {"pending": 0, "discovering": 1, "ready": 2, "failed": 3, "blocked": 4}
+    session.execute(
+        text("UPDATE target_systems SET status = :status, updated_at = :now WHERE id = :id"),
+        {"id": target_id, "status": status_map[status], "now": datetime.now(timezone.utc)},
+    )
+
+
+def save_operational_model(session: Session, run_id: int, model: dict):
+    session.execute(
+        text("""
+            INSERT INTO operational_models (discovery_run_id, model_json, version, created_at, updated_at)
+            VALUES (:run_id, CAST(:model AS jsonb), 1, :now, :now)
+        """),
+        {"run_id": run_id, "model": __import__("json").dumps(model), "now": datetime.now(timezone.utc)},
+    )
+
+
+def save_generated_api(session: Session, target_id: int, run_id: int, openapi: dict, manifest: dict):
+    now = datetime.now(timezone.utc)
+    session.execute(
+        text("""
+            INSERT INTO generated_apis
+            (target_system_id, discovery_run_id, openapi_spec, runtime_manifest, published_at, created_at, updated_at)
+            VALUES (:target_id, :run_id, CAST(:openapi AS jsonb), CAST(:manifest AS jsonb), :now, :now, :now)
+        """),
+        {
+            "target_id": target_id,
+            "run_id": run_id,
+            "openapi": __import__("json").dumps(openapi),
+            "manifest": __import__("json").dumps(manifest),
+            "now": now,
+        },
+    )

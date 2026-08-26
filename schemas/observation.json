@@ -1,0 +1,12 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Observation",
+  "type": "object",
+  "required": ["page_url", "action"],
+  "properties": {
+    "page_url": { "type": "string" },
+    "action": { "type": "object" },
+    "state": { "type": "object" },
+    "evidence_ref": { "type": "string" }
+  }
+}

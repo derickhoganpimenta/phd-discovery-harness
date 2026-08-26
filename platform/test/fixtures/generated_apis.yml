@@ -1,0 +1,26 @@
+one:
+  target_system: one
+  discovery_run: one
+  openapi_spec:
+    openapi: "3.0.0"
+    info:
+      title: Pilot API
+      version: "1.0.0"
+    paths:
+      /pilot-app/v1/members:
+        get:
+          summary: member.list
+          responses:
+            "200":
+              description: Success
+  runtime_manifest:
+    adapter: browser
+    postman_collection:
+      info:
+        name: Pilot API
+        schema: https://schema.getpostman.com/json/collection/v2.1.0/collection.json
+      item: []
+      variable:
+        - key: baseUrl
+          value: http://api.localhost:8080
+  published_at: <%= 20.minutes.ago %>
