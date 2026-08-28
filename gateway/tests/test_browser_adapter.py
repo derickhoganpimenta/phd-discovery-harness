@@ -7,7 +7,29 @@ from unittest.mock import MagicMock
 import pytest
 
 import browser_adapter
-from browser_adapter import login_target, rewrite_url
+from browser_adapter import login_target, rewrite_url, still_on_login_page
+from errors import InvalidTargetCredentials
+
+
+def _stub_playwright(monkeypatch, *, page_url: str, body: str = "Dashboard"):
+    page = MagicMock()
+    page.url = page_url
+    page.inner_text.return_value = body
+    context = MagicMock()
+    context.cookies.return_value = [{"name": "session", "value": "abc"}]
+    context.new_page.return_value = page
+    browser = MagicMock()
+    browser.new_context.return_value = context
+    playwright = MagicMock()
+    playwright_cm = MagicMock()
+    playwright_cm.__enter__.return_value = playwright
+    monkeypatch.setattr(browser_adapter, "sync_playwright", lambda: playwright_cm)
+    monkeypatch.setattr(
+        browser_adapter,
+        "launch_browser",
+        lambda _p, channel="chromium", headless=True: browser,
+    )
+    return page, browser
 
 
 class TestRewriteUrl:
@@ -22,25 +44,24 @@ class TestRewriteUrl:
         assert rewrite_url(url) == url
 
 
+class TestStillOnLoginPage:
+    def test_detects_login_paths(self):
+        assert still_on_login_page("http://host.docker.internal:3001/session/new")
+        assert still_on_login_page("http://host.docker.internal:3001/login")
+        assert still_on_login_page("http://example.com/users/sign_in")
+
+    def test_allows_authenticated_paths(self):
+        assert not still_on_login_page("http://host.docker.internal:3001/members")
+        assert not still_on_login_page("http://host.docker.internal:3001/")
+
+
 class TestLoginTarget:
     def test_stores_session_and_returns_token(self, monkeypatch):
         browser_adapter.SESSIONS.clear()
-        page = MagicMock()
-        context = MagicMock()
-        context.cookies.return_value = [{"name": "session", "value": "abc"}]
-        context.new_page.return_value = page
-        browser = MagicMock()
-        browser.new_context.return_value = context
-        playwright = MagicMock()
-        playwright_cm = MagicMock()
-        playwright_cm.__enter__.return_value = playwright
-        monkeypatch.setattr(browser_adapter, "sync_playwright", lambda: playwright_cm)
-        monkeypatch.setattr(
-            browser_adapter,
-            "launch_browser",
-            lambda _p, channel="chromium", headless=True: browser,
+        page, _browser = _stub_playwright(
+            monkeypatch,
+            page_url="http://host.docker.internal:3000/members",
         )
-
         target = {
             "normalized_url": "http://localhost:3000",
             "target_login_email": "admin@example.com",
@@ -57,22 +78,16 @@ class TestLoginTarget:
 
     def test_stores_chrome_channel_in_session(self, monkeypatch):
         browser_adapter.SESSIONS.clear()
-        page = MagicMock()
-        context = MagicMock()
-        context.cookies.return_value = []
-        context.new_page.return_value = page
-        browser = MagicMock()
-        browser.new_context.return_value = context
-        playwright = MagicMock()
-        playwright_cm = MagicMock()
-        playwright_cm.__enter__.return_value = playwright
+        _page, browser = _stub_playwright(
+            monkeypatch,
+            page_url="http://host.docker.internal:3000/members",
+        )
         launched = {}
 
         def fake_launch(_p, channel="chromium", headless=True):
             launched["channel"] = channel
             return browser
 
-        monkeypatch.setattr(browser_adapter, "sync_playwright", lambda: playwright_cm)
         monkeypatch.setattr(browser_adapter, "launch_browser", fake_launch)
 
         target = {
@@ -88,22 +103,16 @@ class TestLoginTarget:
 
     def test_runtime_browser_channel_overrides_target(self, monkeypatch):
         browser_adapter.SESSIONS.clear()
-        page = MagicMock()
-        context = MagicMock()
-        context.cookies.return_value = []
-        context.new_page.return_value = page
-        browser = MagicMock()
-        browser.new_context.return_value = context
-        playwright = MagicMock()
-        playwright_cm = MagicMock()
-        playwright_cm.__enter__.return_value = playwright
+        _page, browser = _stub_playwright(
+            monkeypatch,
+            page_url="http://host.docker.internal:3000/members",
+        )
         launched = {}
 
         def fake_launch(_p, channel="chromium", headless=True):
             launched["channel"] = channel
             return browser
 
-        monkeypatch.setattr(browser_adapter, "sync_playwright", lambda: playwright_cm)
         monkeypatch.setattr(browser_adapter, "launch_browser", fake_launch)
 
         target = {
@@ -141,3 +150,37 @@ class TestLoginTarget:
         token = login_target("pilot", target)
         assert token == "pilot:anonymous"
         assert browser_adapter.SESSIONS[token]["anonymous"] is True
+
+    def test_rejects_wrong_password_when_still_on_login_page(self, monkeypatch):
+        browser_adapter.SESSIONS.clear()
+        _stub_playwright(
+            monkeypatch,
+            page_url="http://host.docker.internal:3000/session/new",
+            body="Sign in",
+        )
+        target = {
+            "normalized_url": "http://localhost:3000",
+            "target_login_email": "admin@example.com",
+            "target_login_password": "secret",
+            "target_login_url": "http://localhost:3000/session/new",
+        }
+        with pytest.raises(InvalidTargetCredentials, match="Invalid credentials"):
+            login_target("pilot", target, email="admin@example.com", password="wrong")
+        assert browser_adapter.SESSIONS == {}
+
+    def test_rejects_wrong_password_when_flash_message_present(self, monkeypatch):
+        browser_adapter.SESSIONS.clear()
+        _stub_playwright(
+            monkeypatch,
+            page_url="http://host.docker.internal:3000/",
+            body="Invalid email or password.",
+        )
+        target = {
+            "normalized_url": "http://localhost:3000",
+            "target_login_email": "admin@example.com",
+            "target_login_password": "secret",
+            "target_login_url": "http://localhost:3000/session/new",
+        }
+        with pytest.raises(InvalidTargetCredentials, match="Invalid credentials"):
+            login_target("pilot", target, email="admin@example.com", password="wrong")
+        assert browser_adapter.SESSIONS == {}

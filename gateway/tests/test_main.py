@@ -9,6 +9,7 @@ from fastapi import HTTPException
 
 import main
 from browser_adapter import SESSIONS
+from errors import InvalidTargetCredentials
 
 
 class TestHealth:
@@ -119,6 +120,19 @@ class TestCreateSession:
     def test_create_session_requires_credentials_when_target_has_login(self, client, mock_get_target, mock_browser, sample_target):
         response = client.post(f"/{sample_target['slug']}/v1/session", json={})
         assert response.status_code == 400
+
+    def test_create_session_rejects_invalid_credentials(self, client, mock_get_target, monkeypatch, sample_target):
+        def _reject(*_args, **_kwargs):
+            raise InvalidTargetCredentials("Invalid credentials")
+
+        monkeypatch.setattr(main, "login_target", _reject)
+        response = client.post(
+            f"/{sample_target['slug']}/v1/session",
+            json={"email": "admin@example.com", "password": "wrong-password"},
+        )
+        assert response.status_code == 401
+        assert "invalid credentials" in response.json()["detail"].lower()
+        assert SESSIONS == {}
 
     def test_create_session_honors_browser_channel(self, client, mock_get_target, mock_browser, sample_target):
         response = client.post(
