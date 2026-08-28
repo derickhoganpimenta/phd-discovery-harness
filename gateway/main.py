@@ -17,7 +17,7 @@ from kafka import KafkaConsumer
 from access_log import log_access_request
 from browser_adapter import SESSIONS, login_target, resolve_target_session
 from config_loader import get_target, invalidate_cache
-from errors import TargetValidationError
+from errors import InvalidTargetCredentials, TargetValidationError
 from logging_config import configure_logging
 from metrics import record_request, render_metrics
 from operation_executor import execute_operation
@@ -141,6 +141,8 @@ def create_session(
             payload.get("password"),
             browser_channel=payload.get("browser_channel"),
         )
+    except InvalidTargetCredentials as exc:
+        raise HTTPException(status_code=401, detail=str(exc)) from exc
     except ValueError as exc:
         raise HTTPException(status_code=400, detail=str(exc)) from exc
     except Exception as exc:

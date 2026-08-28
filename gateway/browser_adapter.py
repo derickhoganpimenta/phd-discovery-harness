@@ -7,9 +7,17 @@ from urllib.parse import urljoin, urlparse
 from playwright.sync_api import sync_playwright
 
 from browser_launch import launch_browser, normalize_browser_channel, resolve_browser_channel
+from errors import InvalidTargetCredentials
 from forward_headers import forward_headers_dict
 
 SESSIONS: dict[str, dict] = {}
+LOGIN_PATH_HINTS = ("/session/new", "/login", "/sign_in", "/users/sign_in")
+INVALID_CREDENTIAL_HINTS = (
+    "invalid email or password",
+    "invalid credentials",
+    "incorrect password",
+    "authentication failed",
+)
 
 
 def rewrite_url(url: str) -> str:
@@ -31,6 +39,21 @@ def resolve_login_url(base: str, login_url: str) -> str:
     if login_url.startswith("http://") or login_url.startswith("https://"):
         return rewrite_url(login_url)
     return urljoin(base, login_url)
+
+
+def still_on_login_page(url: str) -> bool:
+    path = (urlparse(str(url)).path or "").lower()
+    return any(hint in path for hint in LOGIN_PATH_HINTS)
+
+
+def assert_login_succeeded(page) -> None:
+    body = ""
+    try:
+        body = (page.inner_text("body") or "")[:5000].lower()
+    except Exception:
+        pass
+    if any(hint in body for hint in INVALID_CREDENTIAL_HINTS) or still_on_login_page(page.url):
+        raise InvalidTargetCredentials("Invalid credentials")
 
 
 def login_target(
@@ -67,39 +90,38 @@ def login_target(
     login_url = resolve_login_url(base, target["target_login_url"])
 
     with sync_playwright() as p:
-        browser = launch_browser(p, channel=channel, headless=True)
-        context = browser.new_context(
-            user_agent=(
-                "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 "
-                "(KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36"
-            ),
-            extra_http_headers=headers or None,
-        )
-        page = context.new_page()
-        page.goto(login_url, wait_until="domcontentloaded")
-        page.wait_for_selector('input[name="email"], input#email', timeout=15000)
+        browser = None
         try:
-            page.wait_for_load_state("networkidle", timeout=8000)
-        except Exception:
-            pass
-        page.fill('input[name="email"], input#email', email)
-        page.fill('input[name="password"], input#password', password)
-        page.click('input[type="submit"], button[type="submit"]')
-        try:
-            page.wait_for_url(
-                lambda url: not any(
-                    hint in (urlparse(url).path or "").lower()
-                    for hint in ("/session/new", "/login", "/sign_in", "/users/sign_in")
+            browser = launch_browser(p, channel=channel, headless=True)
+            context = browser.new_context(
+                user_agent=(
+                    "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 "
+                    "(KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36"
                 ),
-                timeout=15000,
+                extra_http_headers=headers or None,
             )
-        except Exception:
+            page = context.new_page()
+            page.goto(login_url, wait_until="domcontentloaded")
+            page.wait_for_selector('input[name="email"], input#email', timeout=15000)
             try:
-                page.wait_for_load_state("networkidle", timeout=15000)
+                page.wait_for_load_state("networkidle", timeout=8000)
             except Exception:
                 pass
-        cookies = context.cookies()
-        browser.close()
+            page.fill('input[name="email"], input#email', email)
+            page.fill('input[name="password"], input#password', password)
+            page.click('input[type="submit"], button[type="submit"]')
+            try:
+                page.wait_for_url(lambda url: not still_on_login_page(url), timeout=15000)
+            except Exception:
+                try:
+                    page.wait_for_load_state("networkidle", timeout=15000)
+                except Exception:
+                    pass
+            assert_login_succeeded(page)
+            cookies = context.cookies()
+        finally:
+            if browser is not None:
+                browser.close()
 
     SESSIONS[token] = {
         "cookies": cookies,
