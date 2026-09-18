@@ -40,3 +40,14 @@ def test_launch_browser_chrome_uses_installed_binary(monkeypatch):
         executable_path="/opt/google/chrome/chrome",
         headless=True,
     )
+
+
+def test_launch_browser_adds_docker_flags(monkeypatch):
+    monkeypatch.setenv("PLAYWRIGHT_DISABLE_DEV_SHM", "true")
+    monkeypatch.setenv("PLAYWRIGHT_NO_SANDBOX", "true")
+    playwright = MagicMock()
+    launch_browser(playwright, channel="chromium", headless=True)
+    playwright.chromium.launch.assert_called_once_with(
+        headless=True,
+        args=["--disable-dev-shm-usage", "--no-sandbox"],
+    )

@@ -14,6 +14,7 @@ class DiscoveryEventConsumer
     def start
       return if Rails.env.test?
       return if ENV["DISCOVERY_EVENT_CONSUMER"] == "false"
+      return if ENV["SECRET_KEY_BASE_DUMMY"].present?
       return if @thread&.alive?
 
       @thread = Thread.new { run_forever }

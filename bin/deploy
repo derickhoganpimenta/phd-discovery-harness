@@ -1,0 +1,18 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+ROOT="$(cd "$(dirname "$0")/.." && pwd)"
+cd "$ROOT"
+
+ENV_FILE="${ENV_FILE:-$ROOT/deploy/.env}"
+
+if [ ! -f "$ENV_FILE" ]; then
+  echo "Missing ${ENV_FILE}. Run ./bin/setup-production-env yourdomain.com first." >&2
+  exit 1
+fi
+
+if [ $# -eq 0 ]; then
+  set -- up -d --build
+fi
+
+exec docker compose --env-file "$ENV_FILE" -f docker-compose.prod.yml "$@"

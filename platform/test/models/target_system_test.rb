@@ -114,6 +114,20 @@ class TargetSystemTest < ActiveSupport::TestCase
     assert_includes target.api_base_url, "/pilot-app"
   end
 
+  test "api_base_url uses https without port for public API_HOST" do
+    previous_host = ENV["API_HOST"]
+    previous_port = ENV["CADDY_PORT"]
+    ENV["API_HOST"] = "api.example.test"
+    ENV.delete("CADDY_PORT")
+    begin
+      assert_equal "https://api.example.test/pilot-app", target_systems(:one).api_base_url
+    ensure
+      ENV["API_HOST"] = previous_host if previous_host
+      ENV.delete("API_HOST") unless previous_host
+      ENV["CADDY_PORT"] = previous_port if previous_port
+    end
+  end
+
   test "api_base_url uses custom host when verified" do
     target = target_systems(:custom)
     target.update!(dns_verified_at: Time.current)

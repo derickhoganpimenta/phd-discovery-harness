@@ -1,0 +1,10 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+cd "$(dirname "$0")/.."
+
+export PYTHONPATH="${PYTHONPATH:-$(pwd)}"
+export PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD="${PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD:-1}"
+
+pip install -r requirements-dev.txt -q
+exec pytest -v "$@"

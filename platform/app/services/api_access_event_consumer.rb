@@ -8,6 +8,7 @@ class ApiAccessEventConsumer
     def start
       return if Rails.env.test?
       return if ENV["API_ACCESS_EVENT_CONSUMER"] == "false"
+      return if ENV["SECRET_KEY_BASE_DUMMY"].present?
       return if @thread&.alive?
 
       @thread = Thread.new { run_forever }

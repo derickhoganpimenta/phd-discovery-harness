@@ -35,4 +35,20 @@ class ApiAccessEventConsumerTest < ActiveSupport::TestCase
     assert_equal 200, @broadcasts.first[:log][:http_status]
     assert_equal 1, ApiAccessLogBuffer.fetch("pilot-app").size
   end
+
+  test "start is a no-op during asset precompile" do
+    previous = ENV["SECRET_KEY_BASE_DUMMY"]
+    ENV["SECRET_KEY_BASE_DUMMY"] = "1"
+    begin
+      ApiAccessEventConsumer.instance_variable_set(:@thread, nil)
+      ApiAccessEventConsumer.start
+      assert_nil ApiAccessEventConsumer.instance_variable_get(:@thread)
+    ensure
+      if previous
+        ENV["SECRET_KEY_BASE_DUMMY"] = previous
+      else
+        ENV.delete("SECRET_KEY_BASE_DUMMY")
+      end
+    end
+  end
 end

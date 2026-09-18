@@ -28,6 +28,15 @@ docker compose up --build
 - Platform: http://app.localhost:8080
 - API gateway: http://api.localhost:8080/{slug}/v1/...
 
+## Deploy (VPS)
+
+See [docs/deploy.md](docs/deploy.md).
+
+```bash
+./bin/setup-production-env yourdomain.com you@yourdomain.com
+./bin/deploy up -d --build
+```
+
 ## Target system
 
 This harness discovers APIs from **[phd-pilot-base](../phd-pilot-base)** (or any authorized web portal). The target must **not** expose a domain API — discovery is UI-only.

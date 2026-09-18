@@ -1,0 +1,129 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+ROOT="$(cd "$(dirname "$0")/.." && pwd)"
+cd "$ROOT"
+
+ENV_FILE="$ROOT/deploy/.env"
+EXAMPLE="$ROOT/deploy/.env.example"
+FORCE=0
+HTTP=0
+DOMAIN=""
+EMAIL=""
+
+usage() {
+  cat <<EOF
+Usage: bin/setup-production-env [--force] [--http] DOMAIN [ACME_EMAIL]
+
+Writes deploy/.env with generated secrets for docker-compose.prod.yml.
+
+  DOMAIN      e.g. example.com → app.example.com and api.example.com
+  ACME_EMAIL  Let's Encrypt contact (default: admin@DOMAIN)
+  --http      Skip TLS (IP / first boot without DNS)
+  --force     Overwrite an existing deploy/.env
+
+Examples:
+  ./bin/setup-production-env example.com you@example.com
+  ./bin/setup-production-env --http example.com
+EOF
+}
+
+while [ $# -gt 0 ]; do
+  case "$1" in
+    -h|--help|help)
+      usage
+      exit 0
+      ;;
+    --force)
+      FORCE=1
+      shift
+      ;;
+    --http)
+      HTTP=1
+      shift
+      ;;
+    *)
+      if [ -z "$DOMAIN" ]; then
+        DOMAIN="$1"
+      elif [ -z "$EMAIL" ]; then
+        EMAIL="$1"
+      else
+        echo "Unexpected argument: $1" >&2
+        usage >&2
+        exit 1
+      fi
+      shift
+      ;;
+  esac
+done
+
+if [ -z "$DOMAIN" ]; then
+  usage >&2
+  exit 1
+fi
+
+EMAIL="${EMAIL:-admin@${DOMAIN}}"
+PLATFORM_HOST="app.${DOMAIN}"
+API_HOST="api.${DOMAIN}"
+
+if [ -f "$ENV_FILE" ] && [ "$FORCE" -ne 1 ]; then
+  echo "deploy/.env already exists. Re-run with --force to overwrite." >&2
+  exit 1
+fi
+
+rand() {
+  openssl rand -hex "$1"
+}
+
+POSTGRES_PASSWORD="$(rand 24)"
+SECRET_KEY_BASE="$(rand 64)"
+INTERNAL_API_TOKEN="$(rand 32)"
+ENC_PRIMARY="$(rand 32)"
+ENC_DETERMINISTIC="$(rand 32)"
+ENC_SALT="$(rand 32)"
+
+if [ "$HTTP" -eq 1 ]; then
+  FORCE_SSL=false
+  CADDYFILE_PATH=./deploy/Caddyfile.http
+  ACTION_CABLE_URL="ws://${PLATFORM_HOST}/cable"
+else
+  FORCE_SSL=true
+  CADDYFILE_PATH=./deploy/Caddyfile
+  ACTION_CABLE_URL="wss://${PLATFORM_HOST}/cable"
+fi
+
+sed \
+  -e "s|^PLATFORM_HOST=.*|PLATFORM_HOST=${PLATFORM_HOST}|" \
+  -e "s|^API_HOST=.*|API_HOST=${API_HOST}|" \
+  -e "s|^ACME_EMAIL=.*|ACME_EMAIL=${EMAIL}|" \
+  -e "s|^FORCE_SSL=.*|FORCE_SSL=${FORCE_SSL}|" \
+  -e "s|^CADDYFILE_PATH=.*|CADDYFILE_PATH=${CADDYFILE_PATH}|" \
+  -e "s|^ACTION_CABLE_URL=.*|ACTION_CABLE_URL=${ACTION_CABLE_URL}|" \
+  -e "s|^POSTGRES_PASSWORD=.*|POSTGRES_PASSWORD=${POSTGRES_PASSWORD}|" \
+  -e "s|^SECRET_KEY_BASE=.*|SECRET_KEY_BASE=${SECRET_KEY_BASE}|" \
+  -e "s|^INTERNAL_API_TOKEN=.*|INTERNAL_API_TOKEN=${INTERNAL_API_TOKEN}|" \
+  -e "s|^ACTIVE_RECORD_ENCRYPTION_PRIMARY_KEY=.*|ACTIVE_RECORD_ENCRYPTION_PRIMARY_KEY=${ENC_PRIMARY}|" \
+  -e "s|^ACTIVE_RECORD_ENCRYPTION_DETERMINISTIC_KEY=.*|ACTIVE_RECORD_ENCRYPTION_DETERMINISTIC_KEY=${ENC_DETERMINISTIC}|" \
+  -e "s|^ACTIVE_RECORD_ENCRYPTION_KEY_DERIVATION_SALT=.*|ACTIVE_RECORD_ENCRYPTION_KEY_DERIVATION_SALT=${ENC_SALT}|" \
+  "$EXAMPLE" > "$ENV_FILE"
+
+chmod 600 "$ENV_FILE"
+
+scheme="https"
+if [ "$HTTP" -eq 1 ]; then
+  scheme="http"
+fi
+
+cat <<EOF
+Wrote ${ENV_FILE}
+
+Hosts:
+  UI  ${scheme}://${PLATFORM_HOST}
+  API ${scheme}://${API_HOST}
+
+Point DNS A records for those hosts to this VPS, then:
+  ./bin/deploy up -d --build
+
+Add LLM keys in deploy/.env if you want agent/LLM discovery.
+Change the seeded passwords after first login (admin@harness.local / password123).
+EOF

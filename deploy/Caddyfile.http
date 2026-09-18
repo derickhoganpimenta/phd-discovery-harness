@@ -1,0 +1,13 @@
+{
+  auto_https off
+}
+
+http://{$PLATFORM_HOST} {
+  encode gzip
+  reverse_proxy platform:4000
+}
+
+http://{$API_HOST} {
+  encode gzip
+  reverse_proxy gateway:5000
+}

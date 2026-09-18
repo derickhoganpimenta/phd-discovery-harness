@@ -36,10 +36,23 @@ def _chrome_executable() -> str | None:
     return None
 
 
+def _launch_kwargs(*, headless: bool) -> dict:
+    kwargs = {"headless": headless}
+    args = []
+    if os.environ.get("PLAYWRIGHT_DISABLE_DEV_SHM", "").lower() in {"1", "true", "yes"}:
+        args.append("--disable-dev-shm-usage")
+    if os.environ.get("PLAYWRIGHT_NO_SANDBOX", "").lower() in {"1", "true", "yes"}:
+        args.append("--no-sandbox")
+    if args:
+        kwargs["args"] = args
+    return kwargs
+
+
 def launch_browser(playwright, *, channel: str = "chromium", headless: bool = True):
+    kwargs = _launch_kwargs(headless=headless)
     if channel == "chrome":
         executable = _chrome_executable()
         if executable:
-            return playwright.chromium.launch(executable_path=executable, headless=headless)
-        return playwright.chromium.launch(channel="chrome", headless=headless)
-    return playwright.chromium.launch(headless=headless)
+            return playwright.chromium.launch(executable_path=executable, **kwargs)
+        return playwright.chromium.launch(channel="chrome", **kwargs)
+    return playwright.chromium.launch(**kwargs)

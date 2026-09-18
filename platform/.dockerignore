@@ -36,8 +36,9 @@
 !/app/assets/builds/.keep
 /public/assets
 
-# Ignore CI service files.
-/.github
+# Ignore tests — not needed in the production image.
+/test
+
 
 # Ignore development files
 /.devcontainer

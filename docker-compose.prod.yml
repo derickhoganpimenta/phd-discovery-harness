@@ -1,0 +1,235 @@
+services:
+  postgres:
+    image: postgres:16
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-harness}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in deploy/.env}
+      POSTGRES_DB: ${POSTGRES_DB:-harness_production}
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-harness}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+  redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+    command: ["redis-server", "--save", "60", "1", "--loglevel", "warning"]
+    volumes:
+      - redis_data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+  redpanda:
+    image: redpandadata/redpanda:v24.2.4
+    restart: unless-stopped
+    command:
+      - redpanda
+      - start
+      - --overprovisioned
+      - --smp=1
+      - --memory=512M
+      - --reserve-memory=0M
+      - --node-id=0
+      - --check=false
+      - --kafka-addr=PLAINTEXT://0.0.0.0:9092
+      - --advertise-kafka-addr=PLAINTEXT://redpanda:9092
+    healthcheck:
+      test: ["CMD", "rpk", "cluster", "health"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+  redpanda-init:
+    image: redpandadata/redpanda:v24.2.4
+    depends_on:
+      redpanda:
+        condition: service_healthy
+    restart: "no"
+    entrypoint: ["/bin/sh", "-c"]
+    command:
+      - |
+        rpk topic create discovery.requested discovery.progress discovery.completed discovery.failed discovery.blocked gateway.reload api.access --brokers redpanda:9092 || true
+
+  platform:
+    build:
+      context: ./platform
+      dockerfile: Dockerfile
+    restart: unless-stopped
+    command: ["./bin/rails", "server", "-b", "0.0.0.0", "-p", "4000"]
+    volumes:
+      - harness_storage:/rails/storage
+    environment:
+      RAILS_ENV: production
+      RAILS_LOG_LEVEL: ${RAILS_LOG_LEVEL:-info}
+      SECRET_KEY_BASE: ${SECRET_KEY_BASE:?Set SECRET_KEY_BASE in deploy/.env}
+      DATABASE_URL: postgres://${POSTGRES_USER:-harness}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB:-harness_production}
+      REDIS_URL: redis://redis:6379/0
+      KAFKA_BROKERS: redpanda:9092
+      GATEWAY_URL: http://gateway:5000
+      PLATFORM_HOST: ${PLATFORM_HOST:?Set PLATFORM_HOST in deploy/.env}
+      API_HOST: ${API_HOST:?Set API_HOST in deploy/.env}
+      CADDY_PORT: ${CADDY_PORT:-}
+      ACTION_CABLE_URL: ${ACTION_CABLE_URL:-}
+      FORCE_SSL: ${FORCE_SSL:-true}
+      SEED_ON_BOOT: ${SEED_ON_BOOT:-true}
+      GRAFANA_URL: ${GRAFANA_URL:-}
+      INTERNAL_API_TOKEN: ${INTERNAL_API_TOKEN:?Set INTERNAL_API_TOKEN in deploy/.env}
+      ACTIVE_RECORD_ENCRYPTION_PRIMARY_KEY: ${ACTIVE_RECORD_ENCRYPTION_PRIMARY_KEY:?Set encryption keys in deploy/.env}
+      ACTIVE_RECORD_ENCRYPTION_DETERMINISTIC_KEY: ${ACTIVE_RECORD_ENCRYPTION_DETERMINISTIC_KEY:?Set encryption keys in deploy/.env}
+      ACTIVE_RECORD_ENCRYPTION_KEY_DERIVATION_SALT: ${ACTIVE_RECORD_ENCRYPTION_KEY_DERIVATION_SALT:?Set encryption keys in deploy/.env}
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      redpanda-init:
+        condition: service_completed_successfully
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://127.0.0.1:4000/up"]
+      interval: 10s
+      timeout: 5s
+      retries: 20
+      start_period: 40s
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+  agent-worker:
+    build:
+      context: ./services/agent
+      dockerfile: Dockerfile
+      args:
+        INSTALL_PLAYWRIGHT_CHROME: ${INSTALL_PLAYWRIGHT_CHROME:-false}
+    restart: unless-stopped
+    command: python -m agent.consumer
+    shm_size: "1gb"
+    volumes:
+      - harness_storage:/storage
+    environment:
+      DATABASE_URL: postgres://${POSTGRES_USER:-harness}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB:-harness_production}
+      KAFKA_BROKERS: redpanda:9092
+      REDIS_URL: redis://redis:6379/0
+      STORAGE_PATH: /storage
+      LLM_MODEL: ${LLM_MODEL:-gpt-4o-mini}
+      OPENAI_API_KEY: ${OPENAI_API_KEY:-}
+      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
+      TARGET_NETWORK: ${TARGET_NETWORK:-host.docker.internal}
+      BROWSER_CHANNEL: ${BROWSER_CHANNEL:-chromium}
+      PLATFORM_URL: http://platform:4000
+      INTERNAL_API_TOKEN: ${INTERNAL_API_TOKEN}
+      PLAYWRIGHT_DISABLE_DEV_SHM: "true"
+      PLAYWRIGHT_NO_SANDBOX: "true"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      platform:
+        condition: service_healthy
+      redpanda-init:
+        condition: service_completed_successfully
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+  gateway:
+    build:
+      context: ./gateway
+      dockerfile: Dockerfile
+      args:
+        INSTALL_PLAYWRIGHT_CHROME: ${INSTALL_PLAYWRIGHT_CHROME:-false}
+    restart: unless-stopped
+    command: uvicorn main:app --host 0.0.0.0 --port 5000 --workers 1
+    shm_size: "1gb"
+    volumes:
+      - harness_storage:/storage
+    environment:
+      DATABASE_URL: postgres://${POSTGRES_USER:-harness}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB:-harness_production}
+      REDIS_URL: redis://redis:6379/1
+      KAFKA_BROKERS: redpanda:9092
+      PLATFORM_URL: http://platform:4000
+      API_HOST: ${API_HOST}
+      STORAGE_PATH: /storage
+      BROWSER_CHANNEL: ${BROWSER_CHANNEL:-chromium}
+      PLAYWRIGHT_DISABLE_DEV_SHM: "true"
+      PLAYWRIGHT_NO_SANDBOX: "true"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      platform:
+        condition: service_healthy
+      redpanda-init:
+        condition: service_completed_successfully
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:5000/health')"]
+      interval: 10s
+      timeout: 5s
+      retries: 20
+      start_period: 30s
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+  caddy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    ports:
+      - "${CADDY_HTTP_PORT:-80}:80"
+      - "${CADDY_HTTPS_PORT:-443}:443"
+    environment:
+      PLATFORM_HOST: ${PLATFORM_HOST}
+      API_HOST: ${API_HOST}
+      ACME_EMAIL: ${ACME_EMAIL:-}
+    volumes:
+      - ${CADDYFILE_PATH:-./deploy/Caddyfile}:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    depends_on:
+      platform:
+        condition: service_healthy
+      gateway:
+        condition: service_healthy
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+volumes:
+  postgres_data:
+  redis_data:
+  harness_storage:
+  caddy_data:
+  caddy_config:

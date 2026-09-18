@@ -66,4 +66,20 @@ class DiscoveryEventConsumerTest < ActiveSupport::TestCase
     assert_equal 1, @broadcasts.size
     assert_equal :finished, @broadcasts.first[:kind]
   end
+
+  test "start is a no-op during asset precompile" do
+    previous = ENV["SECRET_KEY_BASE_DUMMY"]
+    ENV["SECRET_KEY_BASE_DUMMY"] = "1"
+    begin
+      DiscoveryEventConsumer.instance_variable_set(:@thread, nil)
+      DiscoveryEventConsumer.start
+      assert_nil DiscoveryEventConsumer.instance_variable_get(:@thread)
+    ensure
+      if previous
+        ENV["SECRET_KEY_BASE_DUMMY"] = previous
+      else
+        ENV.delete("SECRET_KEY_BASE_DUMMY")
+      end
+    end
+  end
 end
