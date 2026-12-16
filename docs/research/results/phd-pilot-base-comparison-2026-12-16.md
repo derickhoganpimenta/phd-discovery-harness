@@ -4,6 +4,10 @@
 **Target:** `host-docker-internal` (`http://host.docker.internal:3000`)  
 **Purpose:** record the initial MCP wiring comparison with semantic alignment disabled versus the retrieval-only implementation that preceded the CMOM-RS lexical adaptation.
 
+**Current versioned target:** `phd-pilot-base` is now included at `bases/phd-pilot-base/` in revision `2bbbf43` on `codex/sasi-mcp-development`. The target was untracked when the historical runs were recorded, and no target-tree hash or source revision was captured in their run metadata. Therefore, `2bbbf43` pins the current target snapshot for future replications, but cannot by itself prove that the historical runs used byte-identical target files. The target's prior independent Git history was not retained when it was added as a directory.
+
+**Evidence bundle:** sanitized run summary and container log excerpts are in [`docs/research/evidence/2026-12-16/`](../evidence/2026-12-16/README.md). The bundle excludes raw observations, screenshots, credentials, and personal data.
+
 ## Setup
 
 Both runs used the same registered target, heuristic discovery, `server_html` UI profile, and exploration level 2. The target was configured with LLM and mutation behavior disabled. The baseline ran with `SASI_ALIGNMENT_MODE=off`; the treatment ran with `SASI_ALIGNMENT_MODE=mcp`. The treatment used corpus version `sasi-pilot-2026-12-15-v1` (SHA-256 `bbcbca0e247ce093109bfc4fa49dc02cb3262aba897ceaaeed6b82c1638fab32`).
@@ -90,3 +94,9 @@ The 19 concepts that had been unresolved with corpus v1 received candidate sets 
 The API discovery arrays and evaluator metrics remained unchanged against run `980190983`: entities 7/7, operations 16/16, transitions 9/9; entity F1 1.0000, operation F1 0.9677, transition F1 1.0000. Semantic alignment quality remains unevaluated because no alignment references exist in ground truth. Structural validity means the proposal has valid shape and evidence references; it does not confirm the meaning of the correspondence.
 
 The v2 vocabulary is intentionally provisional and was derived from the same target application's models and routes. Its coverage demonstrates that the lexical selector can construct candidate sets for these names; it is not an independent semantic benchmark and must not be reported as 23 correct mappings. The run made 49 MCP tool calls: 23 candidate-selection calls and 26 pattern-retrieval calls. No reference examples matched and `SASI_COMPOSER_MODEL` was empty, so ICL composition did not run.
+
+## Evidence and provenance
+
+The sanitized run summary records the run status, target snapshot context, model counts, semantic-alignment engine metadata, proposal relation counts, selected example expressions, and evaluator metrics. The worker log excerpts show start/completion of runs `980190986` and `980190987`. The semantic MCP log excerpts show `CallToolRequest` processing and successful HTTP responses during those sessions. These are complementary records: MCP transport logs alone do not identify tool names or prove semantic correctness; the stored operational-model metadata and proposals provide that detail.
+
+The versioned target now permits a clean checkout of the current harness revision to reproduce the target source tree. Historical runs remain non-replicated, sequential observations against a target that was not reset between conditions, and their exact target source snapshot cannot be verified retrospectively. No screenshots were retained for these runs. Future evidence collection should capture the run summary, tool-level request/result records with sensitive fields removed, target reset/snapshot identifier, and optional screenshots of the target workflow when they add information beyond the machine-readable records.

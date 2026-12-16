@@ -294,6 +294,25 @@ em `docs/research/results/phd-pilot-base-comparison-2026-12-16.md`; não os
 interpretar como confirmação das hipóteses nem como avaliação semântica do
 corpus provisório.
 
+## Estado do alvo e evidências recolhidas
+
+O alvo Rails `phd-pilot-base` está agora incluído em `bases/phd-pilot-base/` na
+branch `codex/sasi-mcp-development`; o commit `2bbbf43` fixa conjuntamente o
+harness e o snapshot atual do alvo para futuras replicações. O alvo ainda não
+estava rastreado quando as execuções históricas foram registadas e não foi
+guardado um hash/revisionamento da árvore do alvo por run; não se pode provar
+retrospetivamente que o snapshot atual seja byte a byte o mesmo usado então. O
+histórico Git independente anterior do alvo não foi preservado na importação.
+
+Os artefactos sanitizados já recolhidos — resumo JSON dos runs e excertos dos
+logs do worker e servidor MCP — estão em
+`docs/research/evidence/2026-12-16/`. Os logs mostram processamento MCP e
+respostas HTTP 200; o resumo exportado dos modelos regista motor, versão de
+corpus, contagem de chamadas e propostas. Não foram guardadas screenshots destas
+execuções. Como o sidecar não regista nomes e argumentos individuais das
+ferramentas, futuras recolhas devem adicionar logs estruturados por chamada,
+com campos sensíveis removidos, além do snapshot/reset do alvo.
+
 ## Referências de enquadramento
 
 - Silva, M. C.; Faria, D.; Pesquita, C. (2026). *CMOMgen: Complex Multi-Ontology

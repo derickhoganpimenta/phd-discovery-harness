@@ -1,0 +1,4 @@
+agent-worker-1  | {"timestamp": "2026-12-16T03:31:36.716366+00:00", "service": "agent-worker", "level": "info", "message": "Processing discovery run 980190986", "discovery_run_id": 980190986, "event": "process"}
+agent-worker-1  | {"timestamp": "2026-12-16T03:31:41.898286+00:00", "service": "agent-worker", "level": "info", "message": "Discovery completed", "discovery_run_id": 980190986, "slug": "host-docker-internal", "event": "completed"}
+agent-worker-1  | {"timestamp": "2026-12-16T03:44:54.198463+00:00", "service": "agent-worker", "level": "info", "message": "Processing discovery run 980190987", "discovery_run_id": 980190987, "event": "process"}
+agent-worker-1  | {"timestamp": "2026-12-16T03:45:00.481593+00:00", "service": "agent-worker", "level": "info", "message": "Discovery completed", "discovery_run_id": 980190987, "slug": "host-docker-internal", "event": "completed"}

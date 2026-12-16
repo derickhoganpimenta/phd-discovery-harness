@@ -1,0 +1,211 @@
+semantic-mcp-1  | Created new transport with session ID: [redacted]
+semantic-mcp-1  | INFO:     container-peer - "POST /mcp HTTP/1.1" 200 OK
+semantic-mcp-1  | INFO:     container-peer - "POST /mcp HTTP/1.1" 200 OK
+semantic-mcp-1  | Processing request of type CallToolRequest
+semantic-mcp-1  | INFO:     container-peer - "POST /mcp HTTP/1.1" 200 OK
+semantic-mcp-1  | Processing request of type ListToolsRequest
+semantic-mcp-1  | INFO:     container-peer - "POST /mcp HTTP/1.1" 200 OK
+semantic-mcp-1  | Processing request of type CallToolRequest
+semantic-mcp-1  | INFO:     container-peer - "POST /mcp HTTP/1.1" 200 OK
+semantic-mcp-1  | Processing request of type CallToolRequest
+semantic-mcp-1  | INFO:     container-peer - "POST /mcp HTTP/1.1" 200 OK
+semantic-mcp-1  | Processing request of type CallToolRequest
+semantic-mcp-1  | INFO:     container-peer - "POST /mcp HTTP/1.1" 200 OK
+semantic-mcp-1  | Processing request of type CallToolRequest
+semantic-mcp-1  | INFO:     container-peer - "POST /mcp HTTP/1.1" 200 OK
+semantic-mcp-1  | Processing request of type CallToolRequest
+semantic-mcp-1  | INFO:     container-peer - "POST /mcp HTTP/1.1" 200 OK
+semantic-mcp-1  | Processing request of type CallToolRequest
+semantic-mcp-1  | INFO:     container-peer - "POST /mcp HTTP/1.1" 200 OK
+semantic-mcp-1  | Processing request of type CallToolRequest
+semantic-mcp-1  | INFO:     container-peer - "POST /mcp HTTP/1.1" 200 OK
+semantic-mcp-1  | Processing request of type CallToolRequest
+semantic-mcp-1  | INFO:     container-peer - "POST /mcp HTTP/1.1" 200 OK
+semantic-mcp-1  | Processing request of type CallToolRequest
+semantic-mcp-1  | INFO:     container-peer - "POST /mcp HTTP/1.1" 200 OK
+semantic-mcp-1  | Processing request of type CallToolRequest
+semantic-mcp-1  | INFO:     container-peer - "POST /mcp HTTP/1.1" 200 OK
+semantic-mcp-1  | Processing request of type CallToolRequest
+semantic-mcp-1  | INFO:     container-peer - "POST /mcp HTTP/1.1" 200 OK
+semantic-mcp-1  | Processing request of type CallToolRequest
+semantic-mcp-1  | INFO:     container-peer - "POST /mcp HTTP/1.1" 200 OK
+semantic-mcp-1  | Processing request of type CallToolRequest
+semantic-mcp-1  | INFO:     container-peer - "POST /mcp HTTP/1.1" 200 OK
+semantic-mcp-1  | Processing request of type CallToolRequest
+semantic-mcp-1  | INFO:     container-peer - "POST /mcp HTTP/1.1" 200 OK
+semantic-mcp-1  | Processing request of type CallToolRequest
+semantic-mcp-1  | INFO:     container-peer - "POST /mcp HTTP/1.1" 200 OK
+semantic-mcp-1  | Processing request of type CallToolRequest
+semantic-mcp-1  | INFO:     container-peer - "POST /mcp HTTP/1.1" 200 OK
+semantic-mcp-1  | Processing request of type CallToolRequest
+semantic-mcp-1  | INFO:     container-peer - "POST /mcp HTTP/1.1" 200 OK
+semantic-mcp-1  | Processing request of type CallToolRequest
+semantic-mcp-1  | INFO:     container-peer - "POST /mcp HTTP/1.1" 200 OK
+semantic-mcp-1  | Processing request of type CallToolRequest
+semantic-mcp-1  | INFO:     container-peer - "POST /mcp HTTP/1.1" 200 OK
+semantic-mcp-1  | Processing request of type CallToolRequest
+semantic-mcp-1  | INFO:     container-peer - "POST /mcp HTTP/1.1" 200 OK
+semantic-mcp-1  | Processing request of type CallToolRequest
+semantic-mcp-1  | INFO:     container-peer - "POST /mcp HTTP/1.1" 200 OK
+semantic-mcp-1  | Processing request of type CallToolRequest
+semantic-mcp-1  | INFO:     container-peer - "DELETE /mcp HTTP/1.1" 200 OK
+semantic-mcp-1  |     raise ClosedResourceError from None
+semantic-mcp-1  | anyio.ClosedResourceError
+semantic-mcp-1  | Created new transport with session ID: [redacted]
+semantic-mcp-1  | INFO:     container-peer - "POST /mcp HTTP/1.1" 200 OK
+semantic-mcp-1  | INFO:     container-peer - "POST /mcp HTTP/1.1" 200 OK
+semantic-mcp-1  | Processing request of type CallToolRequest
+semantic-mcp-1  | INFO:     container-peer - "POST /mcp HTTP/1.1" 200 OK
+semantic-mcp-1  | Processing request of type ListToolsRequest
+semantic-mcp-1  | INFO:     container-peer - "POST /mcp HTTP/1.1" 200 OK
+semantic-mcp-1  | Processing request of type CallToolRequest
+semantic-mcp-1  | INFO:     container-peer - "POST /mcp HTTP/1.1" 200 OK
+semantic-mcp-1  | Processing request of type CallToolRequest
+semantic-mcp-1  | INFO:     container-peer - "POST /mcp HTTP/1.1" 200 OK
+semantic-mcp-1  | Processing request of type CallToolRequest
+semantic-mcp-1  | INFO:     container-peer - "POST /mcp HTTP/1.1" 200 OK
+semantic-mcp-1  | Processing request of type CallToolRequest
+semantic-mcp-1  | INFO:     container-peer - "POST /mcp HTTP/1.1" 200 OK
+semantic-mcp-1  | Processing request of type CallToolRequest
+semantic-mcp-1  | INFO:     container-peer - "POST /mcp HTTP/1.1" 200 OK
+semantic-mcp-1  | Processing request of type CallToolRequest
+semantic-mcp-1  | INFO:     container-peer - "POST /mcp HTTP/1.1" 200 OK
+semantic-mcp-1  | Processing request of type CallToolRequest
+semantic-mcp-1  | INFO:     container-peer - "POST /mcp HTTP/1.1" 200 OK
+semantic-mcp-1  | Processing request of type CallToolRequest
+semantic-mcp-1  | INFO:     container-peer - "POST /mcp HTTP/1.1" 200 OK
+semantic-mcp-1  | Processing request of type CallToolRequest
+semantic-mcp-1  | INFO:     container-peer - "POST /mcp HTTP/1.1" 200 OK
+semantic-mcp-1  | Processing request of type CallToolRequest
+semantic-mcp-1  | INFO:     container-peer - "POST /mcp HTTP/1.1" 200 OK
+semantic-mcp-1  | Processing request of type CallToolRequest
+semantic-mcp-1  | INFO:     container-peer - "POST /mcp HTTP/1.1" 200 OK
+semantic-mcp-1  | Processing request of type CallToolRequest
+semantic-mcp-1  | INFO:     container-peer - "POST /mcp HTTP/1.1" 200 OK
+semantic-mcp-1  | Processing request of type CallToolRequest
+semantic-mcp-1  | INFO:     container-peer - "POST /mcp HTTP/1.1" 200 OK
+semantic-mcp-1  | Processing request of type CallToolRequest
+semantic-mcp-1  | INFO:     container-peer - "POST /mcp HTTP/1.1" 200 OK
+semantic-mcp-1  | Processing request of type CallToolRequest
+semantic-mcp-1  | INFO:     container-peer - "POST /mcp HTTP/1.1" 200 OK
+semantic-mcp-1  | Processing request of type CallToolRequest
+semantic-mcp-1  | INFO:     container-peer - "POST /mcp HTTP/1.1" 200 OK
+semantic-mcp-1  | Processing request of type CallToolRequest
+semantic-mcp-1  | INFO:     container-peer - "POST /mcp HTTP/1.1" 200 OK
+semantic-mcp-1  | Processing request of type CallToolRequest
+semantic-mcp-1  | INFO:     container-peer - "POST /mcp HTTP/1.1" 200 OK
+semantic-mcp-1  | Processing request of type CallToolRequest
+semantic-mcp-1  | INFO:     container-peer - "POST /mcp HTTP/1.1" 200 OK
+semantic-mcp-1  | Processing request of type CallToolRequest
+semantic-mcp-1  | INFO:     container-peer - "POST /mcp HTTP/1.1" 200 OK
+semantic-mcp-1  | Processing request of type CallToolRequest
+semantic-mcp-1  | INFO:     container-peer - "POST /mcp HTTP/1.1" 200 OK
+semantic-mcp-1  | Processing request of type CallToolRequest
+semantic-mcp-1  | INFO:     container-peer - "DELETE /mcp HTTP/1.1" 200 OK
+semantic-mcp-1  |     raise ClosedResourceError from None
+semantic-mcp-1  | anyio.ClosedResourceError
+semantic-mcp-1  | Created new transport with session ID: [redacted]
+semantic-mcp-1  | INFO:     container-peer - "POST /mcp HTTP/1.1" 200 OK
+semantic-mcp-1  | INFO:     container-peer - "POST /mcp HTTP/1.1" 200 OK
+semantic-mcp-1  | Processing request of type CallToolRequest
+semantic-mcp-1  | INFO:     container-peer - "POST /mcp HTTP/1.1" 200 OK
+semantic-mcp-1  | Processing request of type ListToolsRequest
+semantic-mcp-1  | INFO:     container-peer - "POST /mcp HTTP/1.1" 200 OK
+semantic-mcp-1  | Processing request of type CallToolRequest
+semantic-mcp-1  | INFO:     container-peer - "POST /mcp HTTP/1.1" 200 OK
+semantic-mcp-1  | Processing request of type CallToolRequest
+semantic-mcp-1  | INFO:     container-peer - "POST /mcp HTTP/1.1" 200 OK
+semantic-mcp-1  | Processing request of type CallToolRequest
+semantic-mcp-1  | INFO:     container-peer - "POST /mcp HTTP/1.1" 200 OK
+semantic-mcp-1  | Processing request of type CallToolRequest
+semantic-mcp-1  | INFO:     container-peer - "POST /mcp HTTP/1.1" 200 OK
+semantic-mcp-1  | Processing request of type CallToolRequest
+semantic-mcp-1  | INFO:     container-peer - "POST /mcp HTTP/1.1" 200 OK
+semantic-mcp-1  | Processing request of type CallToolRequest
+semantic-mcp-1  | INFO:     container-peer - "POST /mcp HTTP/1.1" 200 OK
+semantic-mcp-1  | Processing request of type CallToolRequest
+semantic-mcp-1  | INFO:     container-peer - "POST /mcp HTTP/1.1" 200 OK
+semantic-mcp-1  | Processing request of type CallToolRequest
+semantic-mcp-1  | INFO:     container-peer - "POST /mcp HTTP/1.1" 200 OK
+semantic-mcp-1  | Processing request of type CallToolRequest
+semantic-mcp-1  | INFO:     container-peer - "POST /mcp HTTP/1.1" 200 OK
+semantic-mcp-1  | Processing request of type CallToolRequest
+semantic-mcp-1  | INFO:     container-peer - "POST /mcp HTTP/1.1" 200 OK
+semantic-mcp-1  | Processing request of type CallToolRequest
+semantic-mcp-1  | INFO:     container-peer - "POST /mcp HTTP/1.1" 200 OK
+semantic-mcp-1  | Processing request of type CallToolRequest
+semantic-mcp-1  | INFO:     container-peer - "POST /mcp HTTP/1.1" 200 OK
+semantic-mcp-1  | Processing request of type CallToolRequest
+semantic-mcp-1  | INFO:     container-peer - "POST /mcp HTTP/1.1" 200 OK
+semantic-mcp-1  | Processing request of type CallToolRequest
+semantic-mcp-1  | INFO:     container-peer - "POST /mcp HTTP/1.1" 200 OK
+semantic-mcp-1  | Processing request of type CallToolRequest
+semantic-mcp-1  | INFO:     container-peer - "POST /mcp HTTP/1.1" 200 OK
+semantic-mcp-1  | Processing request of type CallToolRequest
+semantic-mcp-1  | INFO:     container-peer - "POST /mcp HTTP/1.1" 200 OK
+semantic-mcp-1  | Processing request of type CallToolRequest
+semantic-mcp-1  | INFO:     container-peer - "POST /mcp HTTP/1.1" 200 OK
+semantic-mcp-1  | Processing request of type CallToolRequest
+semantic-mcp-1  | INFO:     container-peer - "POST /mcp HTTP/1.1" 200 OK
+semantic-mcp-1  | Processing request of type CallToolRequest
+semantic-mcp-1  | INFO:     container-peer - "POST /mcp HTTP/1.1" 200 OK
+semantic-mcp-1  | Processing request of type CallToolRequest
+semantic-mcp-1  | INFO:     container-peer - "POST /mcp HTTP/1.1" 200 OK
+semantic-mcp-1  | Processing request of type CallToolRequest
+semantic-mcp-1  | INFO:     container-peer - "POST /mcp HTTP/1.1" 200 OK
+semantic-mcp-1  | Processing request of type CallToolRequest
+semantic-mcp-1  | INFO:     container-peer - "POST /mcp HTTP/1.1" 200 OK
+semantic-mcp-1  | Processing request of type CallToolRequest
+semantic-mcp-1  | INFO:     container-peer - "POST /mcp HTTP/1.1" 200 OK
+semantic-mcp-1  | Processing request of type CallToolRequest
+semantic-mcp-1  | INFO:     container-peer - "POST /mcp HTTP/1.1" 200 OK
+semantic-mcp-1  | Processing request of type CallToolRequest
+semantic-mcp-1  | INFO:     container-peer - "POST /mcp HTTP/1.1" 200 OK
+semantic-mcp-1  | Processing request of type CallToolRequest
+semantic-mcp-1  | INFO:     container-peer - "POST /mcp HTTP/1.1" 200 OK
+semantic-mcp-1  | Processing request of type CallToolRequest
+semantic-mcp-1  | INFO:     container-peer - "POST /mcp HTTP/1.1" 200 OK
+semantic-mcp-1  | Processing request of type CallToolRequest
+semantic-mcp-1  | INFO:     container-peer - "POST /mcp HTTP/1.1" 200 OK
+semantic-mcp-1  | Processing request of type CallToolRequest
+semantic-mcp-1  | INFO:     container-peer - "POST /mcp HTTP/1.1" 200 OK
+semantic-mcp-1  | Processing request of type CallToolRequest
+semantic-mcp-1  | INFO:     container-peer - "POST /mcp HTTP/1.1" 200 OK
+semantic-mcp-1  | Processing request of type CallToolRequest
+semantic-mcp-1  | INFO:     container-peer - "POST /mcp HTTP/1.1" 200 OK
+semantic-mcp-1  | Processing request of type CallToolRequest
+semantic-mcp-1  | INFO:     container-peer - "POST /mcp HTTP/1.1" 200 OK
+semantic-mcp-1  | Processing request of type CallToolRequest
+semantic-mcp-1  | INFO:     container-peer - "POST /mcp HTTP/1.1" 200 OK
+semantic-mcp-1  | Processing request of type CallToolRequest
+semantic-mcp-1  | INFO:     container-peer - "POST /mcp HTTP/1.1" 200 OK
+semantic-mcp-1  | Processing request of type CallToolRequest
+semantic-mcp-1  | INFO:     container-peer - "POST /mcp HTTP/1.1" 200 OK
+semantic-mcp-1  | Processing request of type CallToolRequest
+semantic-mcp-1  | INFO:     container-peer - "POST /mcp HTTP/1.1" 200 OK
+semantic-mcp-1  | Processing request of type CallToolRequest
+semantic-mcp-1  | INFO:     container-peer - "POST /mcp HTTP/1.1" 200 OK
+semantic-mcp-1  | Processing request of type CallToolRequest
+semantic-mcp-1  | INFO:     container-peer - "POST /mcp HTTP/1.1" 200 OK
+semantic-mcp-1  | Processing request of type CallToolRequest
+semantic-mcp-1  | INFO:     container-peer - "POST /mcp HTTP/1.1" 200 OK
+semantic-mcp-1  | Processing request of type CallToolRequest
+semantic-mcp-1  | INFO:     container-peer - "POST /mcp HTTP/1.1" 200 OK
+semantic-mcp-1  | Processing request of type CallToolRequest
+semantic-mcp-1  | INFO:     container-peer - "POST /mcp HTTP/1.1" 200 OK
+semantic-mcp-1  | Processing request of type CallToolRequest
+semantic-mcp-1  | INFO:     container-peer - "POST /mcp HTTP/1.1" 200 OK
+semantic-mcp-1  | Processing request of type CallToolRequest
+semantic-mcp-1  | INFO:     container-peer - "POST /mcp HTTP/1.1" 200 OK
+semantic-mcp-1  | Processing request of type CallToolRequest
+semantic-mcp-1  | INFO:     container-peer - "POST /mcp HTTP/1.1" 200 OK
+semantic-mcp-1  | Processing request of type CallToolRequest
+semantic-mcp-1  | INFO:     container-peer - "POST /mcp HTTP/1.1" 200 OK
+semantic-mcp-1  | Processing request of type CallToolRequest
+semantic-mcp-1  | INFO:     container-peer - "POST /mcp HTTP/1.1" 200 OK
+semantic-mcp-1  | Processing request of type CallToolRequest
+semantic-mcp-1  | INFO:     container-peer - "POST /mcp HTTP/1.1" 200 OK
+semantic-mcp-1  | Processing request of type CallToolRequest
+semantic-mcp-1  | INFO:     container-peer - "DELETE /mcp HTTP/1.1" 200 OK
+semantic-mcp-1  |     raise ClosedResourceError from None
+semantic-mcp-1  | anyio.ClosedResourceError

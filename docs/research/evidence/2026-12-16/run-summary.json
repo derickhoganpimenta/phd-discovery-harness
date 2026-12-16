@@ -1,0 +1,202 @@
+{
+  "artifact": "SASI exploratory evidence; summary only, no raw observations or credentials",
+  "generated_at": "2026-12-16T04:11:07Z",
+  "export_revision": "2bbbf43",
+  "current_target_snapshot_revision": "2bbbf43",
+  "run_time_target_snapshot_recorded": false,
+  "runs": [
+    {
+      "run_id": 980190983,
+      "status": "completed",
+      "started_at": "2026-12-16T03:05:41Z",
+      "finished_at": "2026-12-16T03:05:47Z",
+      "target_slug": "host-docker-internal",
+      "exploration_level": 2,
+      "observation_count": 4,
+      "entities": 7,
+      "operations": 16,
+      "transitions": 9,
+      "alignment": {
+        "engine": "off",
+        "status": "disabled",
+        "mcp_calls": null,
+        "corpus_version": null,
+        "source_concepts": null,
+        "proposal_count": 0,
+        "relations": {},
+        "structurally_valid": 0,
+        "examples": []
+      },
+      "metrics": {
+        "entities_f1": 1.0,
+        "operations_f1": 0.967741935483871,
+        "transitions_f1": 1.0,
+        "parameter_precision": 0.07894736842105263,
+        "parameter_recall": 0.25,
+        "semantic_alignment_evaluated": false,
+        "semantic_alignment_reason": "ground_truth.semantic_alignments is empty",
+        "ground_truth_version": "2026-08-26"
+      }
+    },
+    {
+      "run_id": 980190984,
+      "status": "completed",
+      "started_at": "2026-12-16T03:06:53Z",
+      "finished_at": "2026-12-16T03:06:59Z",
+      "target_slug": "host-docker-internal",
+      "exploration_level": 2,
+      "observation_count": 4,
+      "entities": 7,
+      "operations": 16,
+      "transitions": 9,
+      "alignment": {
+        "engine": "lexical-mcp-baseline-v1",
+        "status": "completed",
+        "mcp_calls": 23,
+        "corpus_version": "sasi-pilot-2026-12-15-v1",
+        "source_concepts": null,
+        "proposal_count": 23,
+        "relations": {
+          "unresolved": 16,
+          "equivalent": 7
+        },
+        "structurally_valid": 23,
+        "examples": [
+          {
+            "source": "MembershipPlan",
+            "relation": "unresolved",
+            "target_expression": null
+          },
+          {
+            "source": "member.list",
+            "relation": "unresolved",
+            "target_expression": null
+          }
+        ]
+      },
+      "metrics": {
+        "entities_f1": 1.0,
+        "operations_f1": 0.967741935483871,
+        "transitions_f1": 1.0,
+        "parameter_precision": 0.07894736842105263,
+        "parameter_recall": 0.25,
+        "semantic_alignment_evaluated": false,
+        "semantic_alignment_reason": "ground_truth.semantic_alignments is empty",
+        "ground_truth_version": "2026-08-26"
+      }
+    },
+    {
+      "run_id": 980190986,
+      "status": "completed",
+      "started_at": "2026-12-16T03:31:36Z",
+      "finished_at": "2026-12-16T03:31:41Z",
+      "target_slug": "host-docker-internal",
+      "exploration_level": 2,
+      "observation_count": 4,
+      "entities": 7,
+      "operations": 16,
+      "transitions": 9,
+      "alignment": {
+        "engine": "cmomgen-lexical-rs-mcp-v1",
+        "status": "completed",
+        "mcp_calls": 23,
+        "corpus_version": "sasi-pilot-2026-12-15-v1",
+        "source_concepts": 23,
+        "proposal_count": 23,
+        "relations": {
+          "unresolved": 19,
+          "equivalent": 2,
+          "composed_from": 2
+        },
+        "structurally_valid": 23,
+        "examples": [
+          {
+            "source": "MembershipPlan",
+            "relation": "unresolved",
+            "target_expression": null
+          },
+          {
+            "source": "member.list",
+            "relation": "composed_from",
+            "target_expression": {
+              "terms": [
+                "person.member",
+                "resource.list"
+              ],
+              "operator": "and"
+            }
+          }
+        ]
+      },
+      "metrics": {
+        "entities_f1": 1.0,
+        "operations_f1": 0.967741935483871,
+        "transitions_f1": 1.0,
+        "parameter_precision": 0.07894736842105263,
+        "parameter_recall": 0.25,
+        "semantic_alignment_evaluated": false,
+        "semantic_alignment_reason": "ground_truth.semantic_alignments is empty",
+        "ground_truth_version": "2026-08-26"
+      }
+    },
+    {
+      "run_id": 980190987,
+      "status": "completed",
+      "started_at": "2026-12-16T03:44:54Z",
+      "finished_at": "2026-12-16T03:45:00Z",
+      "target_slug": "host-docker-internal",
+      "exploration_level": 2,
+      "observation_count": 4,
+      "entities": 7,
+      "operations": 16,
+      "transitions": 9,
+      "alignment": {
+        "engine": "cmomgen-lexical-rs-mcp-v1",
+        "status": "completed",
+        "mcp_calls": 49,
+        "corpus_version": "sasi-pilot-phd-pilot-base-2026-12-16-v2",
+        "source_concepts": 23,
+        "proposal_count": 23,
+        "relations": {
+          "equivalent": 6,
+          "composed_from": 17
+        },
+        "structurally_valid": 23,
+        "examples": [
+          {
+            "source": "MembershipPlan",
+            "relation": "composed_from",
+            "target_expression": {
+              "terms": [
+                "membership.record",
+                "plan.definition"
+              ],
+              "operator": "and"
+            }
+          },
+          {
+            "source": "member.list",
+            "relation": "composed_from",
+            "target_expression": {
+              "terms": [
+                "action.list",
+                "person.member"
+              ],
+              "operator": "and"
+            }
+          }
+        ]
+      },
+      "metrics": {
+        "entities_f1": 1.0,
+        "operations_f1": 0.967741935483871,
+        "transitions_f1": 1.0,
+        "parameter_precision": 0.07894736842105263,
+        "parameter_recall": 0.25,
+        "semantic_alignment_evaluated": false,
+        "semantic_alignment_reason": "ground_truth.semantic_alignments is empty",
+        "ground_truth_version": "2026-08-26"
+      }
+    }
+  ]
+}
