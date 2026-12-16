@@ -1,0 +1,17 @@
+admin:
+  name: Admin User
+  email: admin@example.com
+  password_digest: <%= BCrypt::Password.create("password123") %>
+  role: 0
+
+operator:
+  name: Operator User
+  email: operator@example.com
+  password_digest: <%= BCrypt::Password.create("password123") %>
+  role: 1
+
+member_user:
+  name: Alice Johnson
+  email: member1@example.com
+  password_digest: <%= BCrypt::Password.create("password123") %>
+  role: 2

@@ -1,0 +1,20 @@
+alice_active:
+  member: alice
+  membership_plan: premium
+  status: 0
+  starts_on: 2025-01-01
+
+bob_suspended:
+  member: bob
+  membership_plan: basic
+  status: 1
+  starts_on: 2024-06-01
+  suspension_reason: Test suspension
+  suspended_at: 2025-03-15 10:00:00
+
+bob_cancelled:
+  member: bob
+  membership_plan: basic
+  status: 2
+  starts_on: 2023-01-01
+  ends_on: 2023-12-31

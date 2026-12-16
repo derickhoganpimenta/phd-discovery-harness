@@ -1,0 +1,11 @@
+basic:
+  name: Basic
+  description: Basic plan
+  monthly_price: 29.99
+  active: true
+
+premium:
+  name: Premium
+  description: Premium plan
+  monthly_price: 59.99
+  active: true

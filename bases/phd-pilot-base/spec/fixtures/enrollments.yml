@@ -1,0 +1,17 @@
+alice_yoga:
+  member: alice
+  class_session: yoga
+  status: 0
+  enrolled_at: 2025-08-01 10:00:00
+
+bob_yoga:
+  member: bob
+  class_session: yoga
+  status: 0
+  enrolled_at: 2025-08-01 10:00:00
+
+alice_workshop:
+  member: alice
+  class_session: workshop
+  status: 0
+  enrolled_at: 2025-08-01 10:00:00

@@ -1,0 +1,26 @@
+<% page_title "Cancel Class" %>
+
+<%= render "shared/page_header", title: "Cancel Class", subtitle: @class_session.title %>
+
+<div class="card">
+  <div class="card-body">
+    <p>Are you sure you want to cancel this class? A cancellation reason is required.</p>
+
+    <%= form_with url: cancel_class_session_path(@class_session), method: :patch do %>
+      <div class="mb-3">
+        <%= label_tag :cancellation_reason, "Cancellation Reason", class: "form-label" %>
+        <%= text_area_tag :cancellation_reason, params[:cancellation_reason], required: true, rows: 3, class: "form-control" %>
+      </div>
+
+      <div class="form-check mb-4">
+        <%= check_box_tag :notify_members, "1", params[:notify_members] == "1", class: "form-check-input" %>
+        <%= label_tag :notify_members, "Notify enrolled members?", class: "form-check-label" %>
+      </div>
+
+      <div class="d-flex gap-2">
+        <%= submit_tag "Confirm Cancellation", class: "btn btn-danger" %>
+        <%= link_to "Go Back", @class_session, class: "btn btn-outline-secondary" %>
+      </div>
+    <% end %>
+  </div>
+</div>

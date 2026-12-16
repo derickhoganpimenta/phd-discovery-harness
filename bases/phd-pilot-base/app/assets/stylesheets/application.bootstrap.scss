@@ -1,0 +1,39 @@
+@import "bootstrap/scss/bootstrap";
+
+/* App-specific overrides */
+body {
+  background-color: var(--bs-gray-100);
+}
+
+.navbar-brand {
+  font-weight: 600;
+}
+
+main {
+  padding-top: 1.5rem;
+  padding-bottom: 2rem;
+}
+
+.auth-page {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  background: linear-gradient(135deg, #212529 0%, #495057 100%);
+}
+
+.auth-card {
+  width: 100%;
+  max-width: 420px;
+}
+
+.stat-card .display-6 {
+  font-weight: 700;
+}
+
+.detail-list dt {
+  color: var(--bs-secondary-color);
+}
+
+.detail-list dd {
+  margin-bottom: 0.75rem;
+}

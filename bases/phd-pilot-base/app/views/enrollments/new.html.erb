@@ -1,0 +1,57 @@
+<% if @member %>
+  <% page_title "Enroll #{@member.full_name} in Class" %>
+  <%= render "shared/page_header", title: "Enroll in Class", subtitle: @member.full_name %>
+
+  <%= form_with url: member_enrollments_path(@member), class: "card" do %>
+    <div class="card-body">
+      <% if defined?(@enrollment) && @enrollment&.errors&.any? %>
+        <div class="alert alert-danger">
+          <ul class="mb-0">
+            <% @enrollment.errors.full_messages.each do |message| %>
+              <li><%= message %></li>
+            <% end %>
+          </ul>
+        </div>
+      <% end %>
+      <%= hidden_field_tag "enrollment[member_id]", @member.id %>
+      <div class="mb-3">
+        <%= label_tag "enrollment[class_session_id]", "Class", class: "form-label" %>
+        <%= select_tag "enrollment[class_session_id]",
+              options_from_collection_for_select(@class_sessions, :id, :title),
+              prompt: "Select a class", required: true, class: "form-select" %>
+      </div>
+      <div class="d-flex gap-2">
+        <%= submit_tag "Enroll", class: "btn btn-primary" %>
+        <%= link_to "Cancel", @member, class: "btn btn-outline-secondary" %>
+      </div>
+    </div>
+  <% end %>
+<% else %>
+  <% page_title "Enroll Member in #{@class_session.title}" %>
+  <%= render "shared/page_header", title: "Enroll Member", subtitle: @class_session.title %>
+
+  <%= form_with url: class_session_enrollments_path(@class_session), class: "card" do %>
+    <div class="card-body">
+      <% if defined?(@enrollment) && @enrollment&.errors&.any? %>
+        <div class="alert alert-danger">
+          <ul class="mb-0">
+            <% @enrollment.errors.full_messages.each do |message| %>
+              <li><%= message %></li>
+            <% end %>
+          </ul>
+        </div>
+      <% end %>
+      <%= hidden_field_tag "enrollment[class_session_id]", @class_session.id %>
+      <div class="mb-3">
+        <%= label_tag "enrollment[member_id]", "Member", class: "form-label" %>
+        <%= select_tag "enrollment[member_id]",
+              options_from_collection_for_select(@members, :id, :full_name),
+              prompt: "Select a member", required: true, class: "form-select" %>
+      </div>
+      <div class="d-flex gap-2">
+        <%= submit_tag "Enroll", class: "btn btn-primary" %>
+        <%= link_to "Cancel", @class_session, class: "btn btn-outline-secondary" %>
+      </div>
+    </div>
+  <% end %>
+<% end %>

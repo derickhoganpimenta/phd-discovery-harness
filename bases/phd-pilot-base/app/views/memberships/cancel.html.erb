@@ -1,0 +1,18 @@
+<% page_title "Cancel Membership" %>
+
+<%= render "shared/page_header",
+      title: "Cancel Membership",
+      subtitle: "#{@membership.member.full_name} — #{@membership.membership_plan.name}" %>
+
+<div class="card">
+  <div class="card-body">
+    <p>Are you sure you want to cancel this membership? This action cannot be undone.</p>
+
+    <%= form_with url: cancel_membership_path(@membership), method: :patch do %>
+      <div class="d-flex gap-2">
+        <%= submit_tag "Confirm Cancellation", class: "btn btn-danger" %>
+        <%= link_to "Go Back", @membership, class: "btn btn-outline-secondary" %>
+      </div>
+    <% end %>
+  </div>
+</div>

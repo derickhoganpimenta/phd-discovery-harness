@@ -1,0 +1,23 @@
+<% page_title "Suspend Membership" %>
+
+<%= render "shared/page_header",
+      title: "Suspend Membership",
+      subtitle: "#{@membership.member.full_name} — #{@membership.membership_plan.name}" %>
+
+<div class="card">
+  <div class="card-body">
+    <p>Are you sure you want to suspend this membership? A reason is required.</p>
+
+    <%= form_with url: suspend_membership_path(@membership), method: :patch do %>
+      <div class="mb-3">
+        <%= label_tag :suspension_reason, "Suspension Reason", class: "form-label" %>
+        <%= text_area_tag :suspension_reason, params[:suspension_reason], required: true, rows: 3, class: "form-control" %>
+      </div>
+
+      <div class="d-flex gap-2">
+        <%= submit_tag "Confirm Suspension", class: "btn btn-warning" %>
+        <%= link_to "Cancel", @membership, class: "btn btn-outline-secondary" %>
+      </div>
+    <% end %>
+  </div>
+</div>

@@ -1,0 +1,101 @@
+<% page_title "My Profile" %>
+
+<%= render "shared/page_header", title: "My Profile", subtitle: @member.full_name %>
+
+<div class="row g-4 mb-4">
+  <div class="col-lg-6">
+    <div class="card h-100">
+      <div class="card-header"><strong>Profile</strong></div>
+      <div class="card-body">
+        <dl class="row detail-list mb-0">
+          <dt class="col-sm-4">Email</dt>
+          <dd class="col-sm-8"><%= @member.email %></dd>
+          <dt class="col-sm-4">Phone</dt>
+          <dd class="col-sm-8"><%= @member.phone.presence || "—" %></dd>
+          <dt class="col-sm-4">Status</dt>
+          <dd class="col-sm-8"><%= status_badge(@member.status) %></dd>
+        </dl>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-lg-6">
+    <div class="card h-100">
+      <div class="card-header"><strong>Current Membership</strong></div>
+      <div class="card-body">
+        <% if @membership %>
+          <dl class="row detail-list mb-0">
+            <dt class="col-sm-4">Plan</dt>
+            <dd class="col-sm-8"><%= @membership.membership_plan.name %></dd>
+            <dt class="col-sm-4">Status</dt>
+            <dd class="col-sm-8"><%= status_badge(@membership.status) %></dd>
+            <dt class="col-sm-4">Started</dt>
+            <dd class="col-sm-8"><%= @membership.starts_on.to_fs(:long) %></dd>
+          </dl>
+        <% else %>
+          <p class="text-muted mb-0">No active membership.</p>
+        <% end %>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="card mb-4">
+  <div class="card-header"><strong>My Enrollments</strong></div>
+  <div class="card-body p-0">
+    <% if @enrollments.any? %>
+      <div class="table-responsive">
+        <table class="table table-striped mb-0">
+          <thead>
+            <tr>
+              <th>Class</th>
+              <th>Status</th>
+              <th>Enrolled At</th>
+            </tr>
+          </thead>
+          <tbody>
+            <% @enrollments.each do |enrollment| %>
+              <tr>
+                <td><%= link_to enrollment.class_session.title, enrollment.class_session %></td>
+                <td><%= status_badge(enrollment.status) %></td>
+                <td><%= enrollment.enrolled_at.to_fs(:long) %></td>
+              </tr>
+            <% end %>
+          </tbody>
+        </table>
+      </div>
+    <% else %>
+      <p class="text-muted p-3 mb-0">No enrollments.</p>
+    <% end %>
+  </div>
+</div>
+
+<div class="card">
+  <div class="card-header"><strong>Membership History</strong></div>
+  <div class="card-body p-0">
+    <% if @memberships.any? %>
+      <div class="table-responsive">
+        <table class="table table-striped mb-0">
+          <thead>
+            <tr>
+              <th>Plan</th>
+              <th>Status</th>
+              <th>Started</th>
+            </tr>
+          </thead>
+          <tbody>
+            <% @memberships.each do |membership| %>
+              <tr>
+                <td><%= membership.membership_plan.name %></td>
+                <td><%= status_badge(membership.status) %></td>
+                <td><%= membership.starts_on.to_fs(:long) %></td>
+              </tr>
+            <% end %>
+          </tbody>
+        </table>
+      </div>
+    <% else %>
+      <p class="text-muted p-3 mb-0">No membership history.</p>
+    <% end %>
+  </div>
+</div>

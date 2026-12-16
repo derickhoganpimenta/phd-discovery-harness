@@ -1,0 +1,30 @@
+<% page_title "Classes" %>
+
+<%= render "shared/page_header",
+      title: "Classes",
+      actions: (link_to("New Class", new_class_session_path, class: "btn btn-primary") if current_user.admin?) %>
+
+<div class="card">
+  <div class="table-responsive">
+    <table class="table table-striped table-hover mb-0">
+      <thead>
+        <tr>
+          <th>Title</th>
+          <th>Starts</th>
+          <th>Status</th>
+          <th>Enrollment</th>
+        </tr>
+      </thead>
+      <tbody>
+        <% @class_sessions.each do |class_session| %>
+          <tr>
+            <td><%= link_to class_session.title, class_session %></td>
+            <td><%= class_session.starts_at.to_fs(:long) %></td>
+            <td><%= status_badge(class_session.status) %></td>
+            <td><%= class_session.active_enrollments_count %> / <%= class_session.capacity %></td>
+          </tr>
+        <% end %>
+      </tbody>
+    </table>
+  </div>
+</div>

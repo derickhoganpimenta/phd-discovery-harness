@@ -1,0 +1,37 @@
+<% page_title "Members" %>
+
+<%= render "shared/page_header", title: "Members", actions: link_to("New Member", new_member_path, class: "btn btn-primary") %>
+
+<%= form_with url: members_path, method: :get, class: "row g-2 mb-4" do %>
+  <div class="col-md-8">
+    <%= text_field_tag :q, params[:q], placeholder: "Search by name or email...", class: "form-control" %>
+  </div>
+  <div class="col-md-auto">
+    <%= submit_tag "Search", class: "btn btn-outline-secondary" %>
+  </div>
+<% end %>
+
+<div class="card">
+  <div class="table-responsive">
+    <table class="table table-striped table-hover mb-0">
+      <thead>
+        <tr>
+          <th>Name</th>
+          <th>Email</th>
+          <th>Phone</th>
+          <th>Status</th>
+        </tr>
+      </thead>
+      <tbody>
+        <% @members.each do |member| %>
+          <tr>
+            <td><%= link_to member.full_name, member, class: "text-decoration-none" %></td>
+            <td><%= member.email %></td>
+            <td><%= member.phone.presence || "—" %></td>
+            <td><%= status_badge(member.status) %></td>
+          </tr>
+        <% end %>
+      </tbody>
+    </table>
+  </div>
+</div>

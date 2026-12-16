@@ -1,0 +1,6 @@
+<% flash.each do |type, message| %>
+  <div class="alert <%= flash_alert_class(type) %> alert-dismissible fade show" role="alert" data-controller="alert">
+    <%= message %>
+    <button type="button" class="btn-close" data-action="alert#close" aria-label="Close"></button>
+  </div>
+<% end %>

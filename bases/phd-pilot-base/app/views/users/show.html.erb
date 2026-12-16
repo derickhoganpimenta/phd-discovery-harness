@@ -1,0 +1,16 @@
+<% page_title @user.name %>
+
+<%= render "shared/page_header", title: @user.name, subtitle: @user.email %>
+
+<div class="card mb-4">
+  <div class="card-body">
+    <dl class="row detail-list mb-0">
+      <dt class="col-sm-3">Role</dt>
+      <dd class="col-sm-9"><%= status_badge(@user.role) %></dd>
+      <dt class="col-sm-3">Linked Member</dt>
+      <dd class="col-sm-9"><%= @user.member ? link_to(@user.member.full_name, @user.member) : "—" %></dd>
+    </dl>
+  </div>
+</div>
+
+<%= link_to "Back to Users", users_path, class: "btn btn-outline-secondary" %>

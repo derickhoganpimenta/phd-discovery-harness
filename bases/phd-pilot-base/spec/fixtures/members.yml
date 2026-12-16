@@ -1,0 +1,14 @@
+alice:
+  first_name: Alice
+  last_name: Johnson
+  email: alice@example.com
+  phone: "555-0001"
+  status: 0
+  user: member_user
+
+bob:
+  first_name: Bob
+  last_name: Smith
+  email: bob@example.com
+  phone: "555-0002"
+  status: 0

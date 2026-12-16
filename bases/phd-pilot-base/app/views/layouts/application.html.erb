@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <title><%= content_for(:title) || "PhD Pilot Base" %></title>
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <%= csrf_meta_tags %>
+    <%= csp_meta_tag %>
+
+    <%= stylesheet_link_tag "application", "data-turbo-track": "reload" %>
+    <%= javascript_importmap_tags %>
+  </head>
+
+  <body>
+    <% if logged_in? %>
+      <nav class="navbar navbar-expand-lg navbar-dark bg-dark mb-0">
+        <div class="container">
+          <%= link_to "PhD Pilot Base", root_path, class: "navbar-brand" %>
+
+          <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mainNavbar" aria-controls="mainNavbar" aria-expanded="false" aria-label="Toggle navigation">
+            <span class="navbar-toggler-icon"></span>
+          </button>
+
+          <div class="collapse navbar-collapse" id="mainNavbar">
+            <ul class="navbar-nav me-auto mb-2 mb-lg-0">
+              <% unless current_user.member? %>
+                <li class="nav-item"><%= nav_link_to "Dashboard", root_path %></li>
+                <li class="nav-item"><%= nav_link_to "Members", members_path %></li>
+                <li class="nav-item"><%= nav_link_to "Memberships", memberships_path %></li>
+                <li class="nav-item"><%= nav_link_to "Classes", class_sessions_path %></li>
+                <% if current_user.admin? %>
+                  <li class="nav-item"><%= nav_link_to "Users", users_path %></li>
+                  <li class="nav-item"><%= nav_link_to "Notification Logs", notification_logs_path %></li>
+                <% end %>
+              <% else %>
+                <li class="nav-item"><%= nav_link_to "My Profile", profile_path %></li>
+                <li class="nav-item"><%= nav_link_to "Classes", class_sessions_path %></li>
+              <% end %>
+            </ul>
+
+            <div class="d-flex align-items-center gap-3">
+              <span class="navbar-text text-white-50 d-none d-lg-inline"><%= current_user.name %></span>
+              <%= button_to "Sign out", session_path, method: :delete, class: "btn btn-outline-light btn-sm" %>
+            </div>
+          </div>
+        </div>
+      </nav>
+    <% end %>
+
+    <main class="container">
+      <%= render "shared/flash" %>
+      <%= yield %>
+    </main>
+  </body>
+</html>

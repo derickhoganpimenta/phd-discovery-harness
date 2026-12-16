@@ -1,0 +1,44 @@
+<% page_title "New Membership" %>
+
+<%= render "shared/page_header", title: "New Membership" %>
+
+<%= form_with model: @membership, class: "card" do |f| %>
+  <div class="card-body">
+    <% if @membership.errors.any? %>
+      <div class="alert alert-danger">
+        <ul class="mb-0">
+          <% @membership.errors.full_messages.each do |message| %>
+            <li><%= message %></li>
+          <% end %>
+        </ul>
+      </div>
+    <% end %>
+
+    <div class="row g-3">
+      <div class="col-md-6">
+        <%= f.label :member_id, "Member", class: "form-label" %>
+        <%= f.collection_select :member_id, @members, :id, :full_name, { prompt: "Select a member" }, class: "form-select" %>
+      </div>
+
+      <div class="col-md-6">
+        <%= f.label :membership_plan_id, "Plan", class: "form-label" %>
+        <%= f.collection_select :membership_plan_id, @membership_plans, :id, :name, { prompt: "Select a plan" }, class: "form-select" %>
+      </div>
+
+      <div class="col-md-6">
+        <%= f.label :starts_on, class: "form-label" %>
+        <%= f.date_field :starts_on, required: true, class: "form-control" %>
+      </div>
+
+      <div class="col-md-6">
+        <%= f.label :ends_on, class: "form-label" %>
+        <%= f.date_field :ends_on, class: "form-control" %>
+      </div>
+    </div>
+
+    <div class="d-flex gap-2 mt-4">
+      <%= f.submit class: "btn btn-primary" %>
+      <%= link_to "Cancel", memberships_path, class: "btn btn-outline-secondary" %>
+    </div>
+  </div>
+<% end %>

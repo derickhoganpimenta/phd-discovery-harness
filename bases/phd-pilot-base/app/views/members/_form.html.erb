@@ -1,0 +1,45 @@
+<%= form_with model: member, class: "card" do |f| %>
+  <div class="card-body">
+    <% if member.errors.any? %>
+      <div class="alert alert-danger">
+        <ul class="mb-0">
+          <% member.errors.full_messages.each do |message| %>
+            <li><%= message %></li>
+          <% end %>
+        </ul>
+      </div>
+    <% end %>
+
+    <div class="row g-3">
+      <div class="col-md-6">
+        <%= f.label :first_name, class: "form-label" %>
+        <%= f.text_field :first_name, required: true, class: "form-control" %>
+      </div>
+
+      <div class="col-md-6">
+        <%= f.label :last_name, class: "form-label" %>
+        <%= f.text_field :last_name, required: true, class: "form-control" %>
+      </div>
+
+      <div class="col-md-6">
+        <%= f.label :email, class: "form-label" %>
+        <%= f.email_field :email, required: true, class: "form-control" %>
+      </div>
+
+      <div class="col-md-6">
+        <%= f.label :phone, class: "form-label" %>
+        <%= f.telephone_field :phone, class: "form-control" %>
+      </div>
+
+      <div class="col-md-6">
+        <%= f.label :status, class: "form-label" %>
+        <%= f.select :status, Member.statuses.keys.map { |s| [ s.humanize, s ] }, {}, class: "form-select" %>
+      </div>
+    </div>
+
+    <div class="d-flex gap-2 mt-4">
+      <%= f.submit class: "btn btn-primary" %>
+      <%= link_to "Cancel", member.persisted? ? member : members_path, class: "btn btn-outline-secondary" %>
+    </div>
+  </div>
+<% end %>

@@ -1,0 +1,30 @@
+<% page_title @notification_log.subject %>
+
+<%= render "shared/page_header",
+      title: @notification_log.subject,
+      subtitle: @notification_log.member.full_name %>
+
+<div class="card mb-4">
+  <div class="card-body">
+    <dl class="row detail-list mb-4">
+      <dt class="col-sm-3">Type</dt>
+      <dd class="col-sm-9"><%= @notification_log.notification_type.humanize %></dd>
+      <dt class="col-sm-3">Status</dt>
+      <dd class="col-sm-9"><%= status_badge(@notification_log.status) %></dd>
+      <dt class="col-sm-3">Member</dt>
+      <dd class="col-sm-9"><%= link_to @notification_log.member.full_name, @notification_log.member %></dd>
+      <dt class="col-sm-3">Created</dt>
+      <dd class="col-sm-9"><%= @notification_log.created_at.to_fs(:long) %></dd>
+    </dl>
+
+    <h2 class="h5">Body</h2>
+    <p><%= simple_format(@notification_log.body) %></p>
+
+    <% if @notification_log.metadata.present? %>
+      <h2 class="h5 mt-4">Metadata</h2>
+      <pre class="bg-light p-3 rounded"><%= JSON.pretty_generate(@notification_log.metadata) %></pre>
+    <% end %>
+  </div>
+</div>
+
+<%= link_to "Back to Notification Logs", notification_logs_path, class: "btn btn-outline-secondary" %>

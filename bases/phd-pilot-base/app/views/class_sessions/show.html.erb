@@ -1,0 +1,78 @@
+<% page_title @class_session.title %>
+
+<%
+  header_actions = []
+  if current_user.staff? && @class_session.scheduled? && !@class_session.at_capacity?
+    header_actions << link_to("Enroll Member", new_class_session_enrollment_path(@class_session), class: "btn btn-primary")
+  end
+  if class_session_actions(@class_session).any?
+    header_actions << render("shared/actions_dropdown", actions: class_session_actions(@class_session))
+  end
+  if current_user.admin? && @class_session.scheduled?
+    header_actions << link_to("Edit", edit_class_session_path(@class_session), class: "btn btn-outline-secondary")
+  end
+%>
+
+<%= render "shared/page_header",
+      title: @class_session.title,
+      subtitle: @class_session.starts_at.to_fs(:long),
+      actions: safe_join(header_actions, " ") %>
+
+<div class="card mb-4">
+  <div class="card-body">
+    <dl class="row detail-list mb-0">
+      <dt class="col-sm-3">Description</dt>
+      <dd class="col-sm-9"><%= @class_session.description.presence || "—" %></dd>
+      <dt class="col-sm-3">Status</dt>
+      <dd class="col-sm-9"><%= status_badge(@class_session.status) %></dd>
+      <dt class="col-sm-3">Starts</dt>
+      <dd class="col-sm-9"><%= @class_session.starts_at.to_fs(:long) %></dd>
+      <dt class="col-sm-3">Ends</dt>
+      <dd class="col-sm-9"><%= @class_session.ends_at.to_fs(:long) %></dd>
+      <dt class="col-sm-3">Capacity</dt>
+      <dd class="col-sm-9"><%= @class_session.active_enrollments_count %> / <%= @class_session.capacity %></dd>
+      <% if @class_session.cancelled? %>
+        <dt class="col-sm-3">Cancelled At</dt>
+        <dd class="col-sm-9"><%= @class_session.cancelled_at&.to_fs(:long) %></dd>
+        <dt class="col-sm-3">Cancellation Reason</dt>
+        <dd class="col-sm-9"><%= @class_session.cancellation_reason %></dd>
+      <% end %>
+    </dl>
+  </div>
+</div>
+
+<div class="card">
+  <div class="card-header"><strong>Enrollments</strong></div>
+  <div class="card-body p-0">
+    <% if @enrollments.any? %>
+      <div class="table-responsive">
+        <table class="table table-striped mb-0">
+          <thead>
+            <tr>
+              <th>Member</th>
+              <th>Status</th>
+              <th>Enrolled At</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody>
+            <% @enrollments.each do |enrollment| %>
+              <tr>
+                <td><%= link_to enrollment.member.full_name, enrollment.member %></td>
+                <td><%= status_badge(enrollment.status) %></td>
+                <td><%= enrollment.enrolled_at.to_fs(:long) %></td>
+                <td>
+                  <% if enrollment.active? && current_user.staff? %>
+                    <%= button_to "Cancel", enrollment_path(enrollment), method: :delete, class: "btn btn-sm btn-outline-danger", data: { turbo_confirm: "Cancel this enrollment?" } %>
+                  <% end %>
+                </td>
+              </tr>
+            <% end %>
+          </tbody>
+        </table>
+      </div>
+    <% else %>
+      <p class="text-muted p-3 mb-0">No enrollments yet.</p>
+    <% end %>
+  </div>
+</div>

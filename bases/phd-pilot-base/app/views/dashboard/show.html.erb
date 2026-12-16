@@ -1,0 +1,102 @@
+<% page_title "Dashboard" %>
+
+<%= render "shared/page_header", title: "Dashboard" %>
+
+<div class="row row-cols-1 row-cols-sm-2 row-cols-xl-4 g-3 mb-4">
+  <div class="col">
+    <div class="card stat-card h-100 text-center">
+      <div class="card-body">
+        <div class="display-6"><%= @members_count %></div>
+        <div class="text-muted">Members</div>
+      </div>
+    </div>
+  </div>
+  <div class="col">
+    <div class="card stat-card h-100 text-center">
+      <div class="card-body">
+        <div class="display-6"><%= @active_memberships_count %></div>
+        <div class="text-muted">Active Memberships</div>
+      </div>
+    </div>
+  </div>
+  <div class="col">
+    <div class="card stat-card h-100 text-center">
+      <div class="card-body">
+        <div class="display-6"><%= @suspended_memberships_count %></div>
+        <div class="text-muted">Suspended Memberships</div>
+      </div>
+    </div>
+  </div>
+  <div class="col">
+    <div class="card stat-card h-100 text-center">
+      <div class="card-body">
+        <div class="display-6"><%= @scheduled_classes_count %></div>
+        <div class="text-muted">Scheduled Classes</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="row g-4">
+  <div class="col-lg-6">
+    <div class="card h-100">
+      <div class="card-header"><strong>Upcoming Classes</strong></div>
+      <div class="card-body p-0">
+        <% if @upcoming_classes.any? %>
+          <div class="table-responsive">
+            <table class="table table-striped table-hover mb-0">
+              <thead>
+                <tr>
+                  <th>Title</th>
+                  <th>Starts</th>
+                  <th>Spots</th>
+                </tr>
+              </thead>
+              <tbody>
+                <% @upcoming_classes.each do |class_session| %>
+                  <tr>
+                    <td><%= link_to class_session.title, class_session %></td>
+                    <td><%= class_session.starts_at.to_fs(:long) %></td>
+                    <td><%= class_session.available_spots %> / <%= class_session.capacity %></td>
+                  </tr>
+                <% end %>
+              </tbody>
+            </table>
+          </div>
+        <% else %>
+          <p class="text-muted p-3 mb-0">No upcoming classes.</p>
+        <% end %>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-lg-6">
+    <div class="card h-100">
+      <div class="card-header"><strong>Recent Members</strong></div>
+      <div class="card-body p-0">
+        <% if @recent_members.any? %>
+          <div class="table-responsive">
+            <table class="table table-striped table-hover mb-0">
+              <thead>
+                <tr>
+                  <th>Name</th>
+                  <th>Status</th>
+                </tr>
+              </thead>
+              <tbody>
+                <% @recent_members.each do |member| %>
+                  <tr>
+                    <td><%= link_to member.full_name, member %></td>
+                    <td><%= status_badge(member.status) %></td>
+                  </tr>
+                <% end %>
+              </tbody>
+            </table>
+          </div>
+        <% else %>
+          <p class="text-muted p-3 mb-0">No members yet.</p>
+        <% end %>
+      </div>
+    </div>
+  </div>
+</div>
