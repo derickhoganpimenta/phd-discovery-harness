@@ -1,0 +1,14 @@
+services:
+  web:
+    build: .
+    ports:
+      - "${PORT:-3001}:3000"
+    environment:
+      NODE_ENV: production
+      PORT: "3000"
+      HOSTNAME: "0.0.0.0"
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:3000/up"]
+      interval: 10s
+      timeout: 3s
+      retries: 5

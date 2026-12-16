@@ -1,0 +1,13 @@
+services:
+  web:
+    build: .
+    ports:
+      - "${PORT:-3002}:8080"
+    environment:
+      PORT: "8080"
+      WEB_ROOT: /app/web
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://localhost:8080/up"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
