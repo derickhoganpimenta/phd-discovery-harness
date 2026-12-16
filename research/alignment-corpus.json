@@ -1,0 +1,44 @@
+{
+  "version": "sasi-pilot-phd-pilot-base-2026-12-16-v2",
+  "provenance": {
+    "status": "provisional-pilot-vocabulary",
+    "description": "Candidate concepts and labels assembled from phd-pilot-base model and route names to exercise CMOM-RS lexical coverage. These are not adjudicated mappings, reference examples, or experimental ground truth."
+  },
+  "vocabulary": [
+    { "id": "resource.list", "label": "resource list query collection", "kind": "operation", "namespace": "api-action" },
+    { "id": "resource.cancel", "label": "resource cancellation state transition", "kind": "operation", "namespace": "api-action" },
+    { "id": "event.notification", "label": "notification event side effect", "kind": "event", "namespace": "domain-event" },
+    { "id": "person.member", "label": "member person entity", "kind": "entity", "namespace": "domain-entity" },
+    { "id": "session.class", "label": "class session scheduled event", "kind": "entity", "namespace": "domain-entity" },
+    { "id": "account.user", "label": "User", "kind": "entity", "namespace": "domain-entity" },
+    { "id": "plan.definition", "label": "plan", "kind": "entity", "namespace": "domain-entity" },
+    { "id": "membership.record", "label": "Membership", "kind": "entity", "namespace": "domain-entity" },
+    { "id": "enrollment.record", "label": "Enrollment", "kind": "entity", "namespace": "domain-entity" },
+    { "id": "notification.log", "labels": [
+      { "text": "NotificationLog", "property": "local_name" },
+      { "text": "notification log", "property": "label" }
+    ], "kind": "entity", "namespace": "domain-entity" },
+    { "id": "action.list", "labels": [
+      { "text": "list", "property": "label" },
+      { "text": "index", "property": "exact_synonym" }
+    ], "kind": "operation", "namespace": "api-action" },
+    { "id": "action.search", "label": "search", "kind": "operation", "namespace": "api-action" },
+    { "id": "action.view", "labels": [
+      { "text": "view", "property": "label" },
+      { "text": "show", "property": "exact_synonym" }
+    ], "kind": "operation", "namespace": "api-action" },
+    { "id": "action.create", "labels": [
+      { "text": "create", "property": "label" },
+      { "text": "new", "property": "exact_synonym" }
+    ], "kind": "operation", "namespace": "api-action" },
+    { "id": "action.update", "labels": [
+      { "text": "update", "property": "label" },
+      { "text": "edit", "property": "exact_synonym" }
+    ], "kind": "operation", "namespace": "api-action" },
+    { "id": "action.suspend", "label": "suspend", "kind": "operation", "namespace": "api-action" },
+    { "id": "action.reactivate", "label": "reactivate", "kind": "operation", "namespace": "api-action" },
+    { "id": "action.cancel", "label": "cancel", "kind": "operation", "namespace": "api-action" }
+  ],
+  "patterns": [],
+  "examples": []
+}

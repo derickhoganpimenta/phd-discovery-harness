@@ -11,6 +11,8 @@ from sqlalchemy import create_engine, text
 DATABASE_URL = os.environ.get(
     "DATABASE_URL", "postgresql://harness:harness@localhost:5432/harness_development"
 ).replace("postgres://", "postgresql://", 1)
+if DATABASE_URL.startswith("postgresql://"):
+    DATABASE_URL = DATABASE_URL.replace("postgresql://", "postgresql+psycopg2://", 1)
 engine = create_engine(DATABASE_URL)
 
 

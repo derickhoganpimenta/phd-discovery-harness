@@ -1,0 +1,16 @@
+{
+  "version": "sasi-pilot-2026-12-15-v1",
+  "provenance": {
+    "status": "synthetic-pilot-fixture",
+    "description": "Small synthetic vocabulary for local wiring and smoke testing; not reference alignments and not valid experimental ground truth."
+  },
+  "vocabulary": [
+    { "id": "resource.list", "label": "resource list query collection", "kind": "operation" },
+    { "id": "resource.cancel", "label": "resource cancellation state transition", "kind": "operation" },
+    { "id": "event.notification", "label": "notification event side effect", "kind": "event" },
+    { "id": "person.member", "label": "member person entity", "kind": "entity" },
+    { "id": "session.class", "label": "class session scheduled event", "kind": "entity" }
+  ],
+  "patterns": [],
+  "examples": []
+}

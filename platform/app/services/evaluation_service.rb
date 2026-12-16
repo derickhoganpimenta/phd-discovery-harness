@@ -21,6 +21,7 @@ class EvaluationService
       parameter_metrics = parameter_metrics_for(discovered_operation_defs, ground_truth)
       transition_metrics = transition_metrics_for(model.model_json["transitions"], ground_truth)
       side_effect_metrics = side_effect_metrics_for(model.model_json, ground_truth, discovery_run)
+      semantic_alignment_metrics = semantic_alignment_metrics_for(model.model_json, ground_truth)
       discovery_source = model.model_json["source"] || "heuristic"
       ui_profile = model.model_json["ui_profile"] || target_system.ui_surface_hint
 
@@ -46,6 +47,7 @@ class EvaluationService
           parameters: parameter_metrics,
           transitions: transition_metrics,
           side_effects: side_effect_metrics,
+          semantic_alignments: semantic_alignment_metrics,
           discovery_source: discovery_source,
           ui_profile: ui_profile,
           ground_truth_version: ground_truth["version"],
@@ -151,6 +153,28 @@ class EvaluationService
       recall = expected_set.empty? ? 0.0 : tp.to_f / expected_set.size
       f1 = precision + recall == 0 ? 0.0 : 2 * precision * recall / (precision + recall)
       { precision: precision, recall: recall, f1: f1, true_positives: tp }
+    end
+
+    def semantic_alignment_metrics_for(model_json, ground_truth)
+      alignment_run = model_json["semantic_alignment_run"] || { "status" => "disabled" }
+      discovered = Array(model_json["semantic_alignments"])
+      expected = Array(ground_truth["semantic_alignments"])
+      return { status: alignment_run["status"], expected: expected.size, discovered: discovered.size,
+               evaluated: false, reason: "ground_truth.semantic_alignments is empty" } if expected.empty?
+
+      key = lambda do |alignment|
+        source = alignment["source"] || {}
+        target = alignment["target_expression"] || {}
+        [source["type"], source["id"], alignment["relation"], target["operator"], Array(target["terms"]).sort]
+      end
+      expected_keys = expected.map(&key).to_set
+      discovered_keys = discovered.select { |item| item.dig("validation", "valid") == true }.map(&key).to_set
+      tp = (expected_keys & discovered_keys).size
+      precision = discovered_keys.empty? ? 0.0 : tp.to_f / discovered_keys.size
+      recall = expected_keys.empty? ? 0.0 : tp.to_f / expected_keys.size
+      f1 = precision + recall == 0 ? 0.0 : 2 * precision * recall / (precision + recall)
+      { status: alignment_run["status"], expected: expected_keys.size, discovered: discovered_keys.size,
+        precision: precision, recall: recall, f1: f1, true_positives: tp, evaluated: true }
     end
 
     def side_effect_metrics_for(model_json, ground_truth, discovery_run)

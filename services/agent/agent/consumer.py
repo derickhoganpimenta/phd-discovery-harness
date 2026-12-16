@@ -16,6 +16,7 @@ from agent.access.detector import build_remediation
 from agent.network import build_network_remediation
 from agent.db import (
     fetch_discovery_run,
+    fetch_run_observations,
     get_session,
     log_event,
     save_access_report,
@@ -27,6 +28,7 @@ from agent.db import (
 from agent.explorer.runner import run_exploration
 from agent.inference.model_builder import infer_model
 from agent.synthesis.openapi_builder import synthesize
+from agent.semantic_alignment.engine import align_operational_model
 
 BROKERS = os.environ.get("KAFKA_BROKERS", "localhost:9092").split(",")
 GROUP = "discovery-worker"
@@ -93,6 +95,15 @@ def handle_discovery(run_id: int):
         model["inference_source"] = config.inference_source
         model["browser_channel"] = config.browser_channel
         model["ui_profile"] = observations[0].get("state", {}).get("ui_surface") if observations else "server_html"
+        alignment_mode = os.environ.get("SASI_ALIGNMENT_MODE", "off").lower()
+        if alignment_mode == "mcp":
+            with get_session() as session:
+                persisted_observations = fetch_run_observations(session, run_id)
+            alignments, alignment_run = align_operational_model(model, persisted_observations or observations)
+            model["semantic_alignments"] = alignments
+            model["semantic_alignment_run"] = alignment_run
+        else:
+            model["semantic_alignment_run"] = {"status": "disabled", "engine": alignment_mode}
         if config.llm:
             model["llm_model"] = config.llm.model
 

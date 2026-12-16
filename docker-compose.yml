@@ -54,7 +54,7 @@ services:
     build:
       context: ./platform
       dockerfile: Dockerfile.dev
-    command: bash -c "bundle install && bin/rails db:prepare && bin/rails tailwindcss:build && (bin/rails tailwindcss:watch &) && bin/rails server -b 0.0.0.0 -p 4000"
+    command: bash -c "bundle install && bin/rails db:prepare && bin/rails tailwindcss:build && (bin/rails tailwindcss:watch &) && bin/rails server -b 0.0.0.0 -p 4000 --pid /tmp/harness-server.pid"
     volumes:
       - ./platform:/rails
       - platform_bundle:/usr/local/bundle
@@ -109,6 +109,10 @@ services:
       BROWSER_CHANNEL: ${BROWSER_CHANNEL:-chromium}
       PLATFORM_URL: http://platform:4000
       INTERNAL_API_TOKEN: ${INTERNAL_API_TOKEN:-dev-internal-token}
+      SASI_ALIGNMENT_MODE: ${SASI_ALIGNMENT_MODE:-off}
+      SASI_MCP_URL: ${SASI_MCP_URL:-http://semantic-mcp:8000/mcp}
+      SASI_MCP_TIMEOUT: ${SASI_MCP_TIMEOUT:-5}
+      SASI_COMPOSER_MODEL: ${SASI_COMPOSER_MODEL:-}
     depends_on:
       postgres:
         condition: service_healthy
@@ -116,6 +120,26 @@ services:
         condition: service_completed_successfully
     extra_hosts:
       - "host.docker.internal:host-gateway"
+
+  semantic-mcp:
+    profiles: ["sasi"]
+    build:
+      context: ./services/agent
+      dockerfile: Dockerfile.mcp
+    command: python -m agent.semantic_alignment.mcp_server
+    depends_on:
+      agent-worker:
+        condition: service_started
+    volumes:
+      - ./services/agent:/app:ro
+      - ./research/alignment-corpus.json:/research/alignment-corpus.json:ro
+    environment:
+      PYTHONPATH: /app
+      SASI_ALIGNMENT_CORPUS: /research/alignment-corpus.json
+      SASI_MCP_HOST: 0.0.0.0
+      SASI_MCP_PORT: "8000"
+    ports:
+      - "127.0.0.1:8001:8000"
 
   gateway:
     build:

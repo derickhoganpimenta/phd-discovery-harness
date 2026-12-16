@@ -58,6 +58,35 @@ namespace :harness do
     end
   end
 
+  desc "Compare existing, distinct discovery runs for a target (SLUG=slug RUN_IDS=1,2 bin/rails harness:compare_runs)"
+  task compare_runs: :environment do
+    slug = ENV["SLUG"]
+    run_ids = ENV.fetch("RUN_IDS", "").split(",").map(&:to_i).reject(&:zero?)
+    abort "Usage: bin/rails harness:compare_runs[slug,run_id1,run_id2,...]" if slug.blank? || run_ids.size < 2
+    abort "Run IDs must be distinct" unless run_ids.uniq.size == run_ids.size
+
+    target = TargetSystem.find_by!(slug: slug)
+    runs = DiscoveryRun.where(id: run_ids, target_system: target).includes(:operational_model).index_by(&:id)
+    missing = run_ids - runs.keys
+    abort "Missing target runs: #{missing.join(', ')}" if missing.any?
+
+    reports = run_ids.map do |run_id|
+      run = runs.fetch(run_id)
+      abort "Run #{run_id} is not completed or has no model" unless run.completed? && run.operational_model
+
+      report = EvaluationService.run!(target_system: target, discovery_run: run)
+      {
+        run_id: run.id,
+        treatment: run.operational_model.model_json.dig("semantic_alignment_run", "engine") || "off",
+        alignment_status: run.operational_model.model_json.dig("semantic_alignment_run", "status") || "disabled",
+        operations_f1: report.metrics_json.dig("operations", "f1"),
+        transitions_f1: report.metrics_json.dig("transitions", "f1"),
+        alignment_metrics: report.metrics_json["semantic_alignments"]
+      }
+    end
+    puts JSON.pretty_generate({ slug: slug, distinct_run_count: reports.map { |r| r[:run_id] }.uniq.size, runs: reports })
+  end
+
   desc "Seed the CI/local smoke-pilot target and generated API"
   task seed_smoke: :environment do
     target = GeneratedApiSmokeSeeder.run!

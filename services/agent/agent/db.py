@@ -15,6 +15,10 @@ from sqlalchemy.orm import Session, sessionmaker
 DATABASE_URL = os.environ.get(
     "DATABASE_URL", "postgresql://harness:harness@localhost:5432/harness_development"
 ).replace("postgres://", "postgresql://", 1)
+if DATABASE_URL.startswith("postgresql://"):
+    # Pin the driver installed in requirements.txt; SQLAlchemy 2.1 otherwise
+    # may select psycopg (v3), which is not part of the worker image.
+    DATABASE_URL = DATABASE_URL.replace("postgresql://", "postgresql+psycopg2://", 1)
 
 engine = create_engine(DATABASE_URL)
 SessionLocal = sessionmaker(bind=engine)
@@ -61,6 +65,26 @@ def fetch_discovery_run(session: Session, run_id: int) -> dict | None:
     if not row:
         return None
     return overlay_platform_secrets(dict(row))
+
+
+def fetch_run_observations(session: Session, run_id: int) -> list[dict]:
+    rows = session.execute(
+        text("""
+            SELECT sequence, page_url, action_json, state_json, evidence_ref
+            FROM observations WHERE discovery_run_id = :run_id ORDER BY sequence
+        """),
+        {"run_id": run_id},
+    ).mappings().all()
+    return [
+        {
+            "sequence": row["sequence"],
+            "page_url": row["page_url"],
+            "action": row["action_json"],
+            "state": row["state_json"],
+            "evidence_ref": row["evidence_ref"],
+        }
+        for row in rows
+    ]
 
 
 SECRET_OVERLAY_KEYS = (

@@ -7,3 +7,5 @@ httpx>=0.27
 redis>=5.0
 pyyaml>=6.0
 python-dotenv>=1.0
+# Used only when SASI_ALIGNMENT_MODE=mcp; the worker remains unchanged when SASI is disabled.
+mcp>=1.0,<2.0
