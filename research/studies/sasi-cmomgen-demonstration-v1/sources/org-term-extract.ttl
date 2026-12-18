@@ -1,0 +1,16 @@
+@prefix org: <http://www.w3.org/ns/org#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+
+# Curated extract of English labels from the W3C Organization Ontology.
+# This is not the upstream Turtle distribution; source terms and labels are
+# transcribed from https://github.com/w3c/ns/blob/main/org.ttl.
+org:Organization rdfs:label "Organization"@en .
+org:Membership rdfs:label "Membership"@en .
+org:Role rdfs:label "Role"@en .
+org:memberOf rdfs:label "member of"@en .
+org:hasMember rdfs:label "has member"@en .
+org:member rdfs:label "member"@en .
+org:organization rdfs:label "organization"@en .
+org:role rdfs:label "role"@en .
+org:hasMembership rdfs:label "membership"@en .
+org:reportsTo rdfs:label "reports to"@en .

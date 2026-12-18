@@ -1,0 +1,548 @@
+{
+  "discovery_run_id": 980190992,
+  "warning": "All generated alignment entries are candidate hypotheses from lexical retrieval, not validated semantic matches or ground truth.",
+  "semantic_context_run": {
+    "seed": null,
+    "status": "applied",
+    "llm_model": "gpt-4o-mini",
+    "transport": "mcp",
+    "corpus_split": "train",
+    "corpus_sha256": "7e5a42338b19c2433ed1369dfbcdc7419a542639635cc08b6e064eefde3b1305",
+    "context_sha256": "29840fb68309709492d63c09c4c934cf116b5ebc2d641f349dad4fa19d23b9f4",
+    "corpus_version": "1.0.0",
+    "source_model_sha256": "264ea82d3dea912cc03f47449ff0f0e413579979bf506141e774f3db833308e2"
+  },
+  "semantic_alignment_run": {
+    "engine": "cmomgen-lexical-rs-mcp-v1",
+    "status": "completed",
+    "mcp_calls": 28,
+    "transport": "mcp",
+    "corpus_split": "train",
+    "corpus_sha256": "7e5a42338b19c2433ed1369dfbcdc7419a542639635cc08b6e064eefde3b1305",
+    "composer_model": null,
+    "corpus_version": "1.0.0",
+    "retrieval_calls": 28,
+    "source_concepts": 23,
+    "icl_examples_used": 0,
+    "method_components": [
+      "weighted-label-preprocessing",
+      "cmom-rs-lexical-full-coverage-selection",
+      "namespace-pattern-retrieval",
+      "optional-pattern-guided-icl-composition"
+    ],
+    "composition_fallbacks": 0
+  },
+  "proposals": [
+    {
+      "schema_version": "1.0",
+      "source": {
+        "id": "User",
+        "type": "entity",
+        "label": "User"
+      },
+      "relation": "unresolved",
+      "confidence": 0.0,
+      "validation": {
+        "valid": true,
+        "errors": [],
+        "semantic_review_required": true,
+        "evidence_sequences_present": true
+      },
+      "evidence_refs": [],
+      "retrieval_ids": [],
+      "corpus_version": "1.0.0",
+      "selection_method": "cmom-rs-lexical-full-coverage",
+      "composition_method": "not-composed-no-complete-class-set"
+    },
+    {
+      "schema_version": "1.0",
+      "source": {
+        "id": "Member",
+        "type": "entity",
+        "label": "Member"
+      },
+      "target_expression": {
+        "terms": [
+          "http://www.w3.org/ns/org#hasMember"
+        ],
+        "operator": "and"
+      },
+      "relation": "equivalent",
+      "confidence": 0.94,
+      "validation": {
+        "valid": true,
+        "errors": [],
+        "semantic_review_required": true,
+        "evidence_sequences_present": true
+      },
+      "evidence_refs": [
+        1,
+        3,
+        4
+      ],
+      "retrieval_ids": [
+        "http://www.w3.org/ns/org#hasMember"
+      ],
+      "corpus_version": "1.0.0",
+      "selection_method": "cmom-rs-lexical-full-coverage",
+      "composition_method": "selected-class-set",
+      "composition_prompt_sha256": null,
+      "composition_seed": null,
+      "composition_example_ids": []
+    },
+    {
+      "schema_version": "1.0",
+      "source": {
+        "id": "MembershipPlan",
+        "type": "entity",
+        "label": "MembershipPlan"
+      },
+      "relation": "unresolved",
+      "confidence": 0.0,
+      "validation": {
+        "valid": true,
+        "errors": [],
+        "semantic_review_required": true,
+        "evidence_sequences_present": true
+      },
+      "evidence_refs": [],
+      "retrieval_ids": [],
+      "corpus_version": "1.0.0",
+      "selection_method": "cmom-rs-lexical-full-coverage",
+      "composition_method": "not-composed-no-complete-class-set"
+    },
+    {
+      "schema_version": "1.0",
+      "source": {
+        "id": "Membership",
+        "type": "entity",
+        "label": "Membership"
+      },
+      "target_expression": {
+        "terms": [
+          "http://www.w3.org/ns/org#Membership"
+        ],
+        "operator": "and"
+      },
+      "relation": "equivalent",
+      "confidence": 0.94,
+      "validation": {
+        "valid": true,
+        "errors": [],
+        "semantic_review_required": true,
+        "evidence_sequences_present": true
+      },
+      "evidence_refs": [
+        3
+      ],
+      "retrieval_ids": [
+        "http://www.w3.org/ns/org#Membership"
+      ],
+      "corpus_version": "1.0.0",
+      "selection_method": "cmom-rs-lexical-full-coverage",
+      "composition_method": "selected-class-set",
+      "composition_prompt_sha256": null,
+      "composition_seed": null,
+      "composition_example_ids": []
+    },
+    {
+      "schema_version": "1.0",
+      "source": {
+        "id": "ClassSession",
+        "type": "entity",
+        "label": "ClassSession"
+      },
+      "relation": "unresolved",
+      "confidence": 0.0,
+      "validation": {
+        "valid": true,
+        "errors": [],
+        "semantic_review_required": true,
+        "evidence_sequences_present": true
+      },
+      "evidence_refs": [],
+      "retrieval_ids": [],
+      "corpus_version": "1.0.0",
+      "selection_method": "cmom-rs-lexical-full-coverage",
+      "composition_method": "not-composed-no-complete-class-set"
+    },
+    {
+      "schema_version": "1.0",
+      "source": {
+        "id": "Enrollment",
+        "type": "entity",
+        "label": "Enrollment"
+      },
+      "relation": "unresolved",
+      "confidence": 0.0,
+      "validation": {
+        "valid": true,
+        "errors": [],
+        "semantic_review_required": true,
+        "evidence_sequences_present": true
+      },
+      "evidence_refs": [],
+      "retrieval_ids": [],
+      "corpus_version": "1.0.0",
+      "selection_method": "cmom-rs-lexical-full-coverage",
+      "composition_method": "not-composed-no-complete-class-set"
+    },
+    {
+      "schema_version": "1.0",
+      "source": {
+        "id": "NotificationLog",
+        "type": "entity",
+        "label": "NotificationLog"
+      },
+      "relation": "unresolved",
+      "confidence": 0.0,
+      "validation": {
+        "valid": true,
+        "errors": [],
+        "semantic_review_required": true,
+        "evidence_sequences_present": true
+      },
+      "evidence_refs": [],
+      "retrieval_ids": [],
+      "corpus_version": "1.0.0",
+      "selection_method": "cmom-rs-lexical-full-coverage",
+      "composition_method": "not-composed-no-complete-class-set"
+    },
+    {
+      "schema_version": "1.0",
+      "source": {
+        "id": "member.search",
+        "type": "operation",
+        "label": "member.search"
+      },
+      "relation": "unresolved",
+      "confidence": 0.0,
+      "validation": {
+        "valid": true,
+        "errors": [],
+        "semantic_review_required": true,
+        "evidence_sequences_present": true
+      },
+      "evidence_refs": [],
+      "retrieval_ids": [],
+      "corpus_version": "1.0.0",
+      "selection_method": "cmom-rs-lexical-full-coverage",
+      "composition_method": "not-composed-no-complete-class-set"
+    },
+    {
+      "schema_version": "1.0",
+      "source": {
+        "id": "member.list",
+        "type": "operation",
+        "label": "member.list"
+      },
+      "relation": "unresolved",
+      "confidence": 0.0,
+      "validation": {
+        "valid": true,
+        "errors": [],
+        "semantic_review_required": true,
+        "evidence_sequences_present": true
+      },
+      "evidence_refs": [],
+      "retrieval_ids": [],
+      "corpus_version": "1.0.0",
+      "selection_method": "cmom-rs-lexical-full-coverage",
+      "composition_method": "not-composed-no-complete-class-set"
+    },
+    {
+      "schema_version": "1.0",
+      "source": {
+        "id": "member.view",
+        "type": "operation",
+        "label": "member.view"
+      },
+      "relation": "unresolved",
+      "confidence": 0.0,
+      "validation": {
+        "valid": true,
+        "errors": [],
+        "semantic_review_required": true,
+        "evidence_sequences_present": true
+      },
+      "evidence_refs": [],
+      "retrieval_ids": [],
+      "corpus_version": "1.0.0",
+      "selection_method": "cmom-rs-lexical-full-coverage",
+      "composition_method": "not-composed-no-complete-class-set"
+    },
+    {
+      "schema_version": "1.0",
+      "source": {
+        "id": "member.create",
+        "type": "operation",
+        "label": "member.create"
+      },
+      "relation": "unresolved",
+      "confidence": 0.0,
+      "validation": {
+        "valid": true,
+        "errors": [],
+        "semantic_review_required": true,
+        "evidence_sequences_present": true
+      },
+      "evidence_refs": [],
+      "retrieval_ids": [],
+      "corpus_version": "1.0.0",
+      "selection_method": "cmom-rs-lexical-full-coverage",
+      "composition_method": "not-composed-no-complete-class-set"
+    },
+    {
+      "schema_version": "1.0",
+      "source": {
+        "id": "member.update",
+        "type": "operation",
+        "label": "member.update"
+      },
+      "relation": "unresolved",
+      "confidence": 0.0,
+      "validation": {
+        "valid": true,
+        "errors": [],
+        "semantic_review_required": true,
+        "evidence_sequences_present": true
+      },
+      "evidence_refs": [],
+      "retrieval_ids": [],
+      "corpus_version": "1.0.0",
+      "selection_method": "cmom-rs-lexical-full-coverage",
+      "composition_method": "not-composed-no-complete-class-set"
+    },
+    {
+      "schema_version": "1.0",
+      "source": {
+        "id": "membership.view",
+        "type": "operation",
+        "label": "membership.view"
+      },
+      "relation": "unresolved",
+      "confidence": 0.0,
+      "validation": {
+        "valid": true,
+        "errors": [],
+        "semantic_review_required": true,
+        "evidence_sequences_present": true
+      },
+      "evidence_refs": [],
+      "retrieval_ids": [],
+      "corpus_version": "1.0.0",
+      "selection_method": "cmom-rs-lexical-full-coverage",
+      "composition_method": "not-composed-no-complete-class-set"
+    },
+    {
+      "schema_version": "1.0",
+      "source": {
+        "id": "membership.suspend",
+        "type": "operation",
+        "label": "membership.suspend"
+      },
+      "relation": "unresolved",
+      "confidence": 0.0,
+      "validation": {
+        "valid": true,
+        "errors": [],
+        "semantic_review_required": true,
+        "evidence_sequences_present": true
+      },
+      "evidence_refs": [],
+      "retrieval_ids": [],
+      "corpus_version": "1.0.0",
+      "selection_method": "cmom-rs-lexical-full-coverage",
+      "composition_method": "not-composed-no-complete-class-set"
+    },
+    {
+      "schema_version": "1.0",
+      "source": {
+        "id": "membership.reactivate",
+        "type": "operation",
+        "label": "membership.reactivate"
+      },
+      "relation": "unresolved",
+      "confidence": 0.0,
+      "validation": {
+        "valid": true,
+        "errors": [],
+        "semantic_review_required": true,
+        "evidence_sequences_present": true
+      },
+      "evidence_refs": [],
+      "retrieval_ids": [],
+      "corpus_version": "1.0.0",
+      "selection_method": "cmom-rs-lexical-full-coverage",
+      "composition_method": "not-composed-no-complete-class-set"
+    },
+    {
+      "schema_version": "1.0",
+      "source": {
+        "id": "membership.cancel",
+        "type": "operation",
+        "label": "membership.cancel"
+      },
+      "relation": "unresolved",
+      "confidence": 0.0,
+      "validation": {
+        "valid": true,
+        "errors": [],
+        "semantic_review_required": true,
+        "evidence_sequences_present": true
+      },
+      "evidence_refs": [],
+      "retrieval_ids": [],
+      "corpus_version": "1.0.0",
+      "selection_method": "cmom-rs-lexical-full-coverage",
+      "composition_method": "not-composed-no-complete-class-set"
+    },
+    {
+      "schema_version": "1.0",
+      "source": {
+        "id": "class_session.list",
+        "type": "operation",
+        "label": "class_session.list"
+      },
+      "relation": "unresolved",
+      "confidence": 0.0,
+      "validation": {
+        "valid": true,
+        "errors": [],
+        "semantic_review_required": true,
+        "evidence_sequences_present": true
+      },
+      "evidence_refs": [],
+      "retrieval_ids": [],
+      "corpus_version": "1.0.0",
+      "selection_method": "cmom-rs-lexical-full-coverage",
+      "composition_method": "not-composed-no-complete-class-set"
+    },
+    {
+      "schema_version": "1.0",
+      "source": {
+        "id": "class_session.view",
+        "type": "operation",
+        "label": "class_session.view"
+      },
+      "relation": "unresolved",
+      "confidence": 0.0,
+      "validation": {
+        "valid": true,
+        "errors": [],
+        "semantic_review_required": true,
+        "evidence_sequences_present": true
+      },
+      "evidence_refs": [],
+      "retrieval_ids": [],
+      "corpus_version": "1.0.0",
+      "selection_method": "cmom-rs-lexical-full-coverage",
+      "composition_method": "not-composed-no-complete-class-set"
+    },
+    {
+      "schema_version": "1.0",
+      "source": {
+        "id": "class_session.create",
+        "type": "operation",
+        "label": "class_session.create"
+      },
+      "relation": "unresolved",
+      "confidence": 0.0,
+      "validation": {
+        "valid": true,
+        "errors": [],
+        "semantic_review_required": true,
+        "evidence_sequences_present": true
+      },
+      "evidence_refs": [],
+      "retrieval_ids": [],
+      "corpus_version": "1.0.0",
+      "selection_method": "cmom-rs-lexical-full-coverage",
+      "composition_method": "not-composed-no-complete-class-set"
+    },
+    {
+      "schema_version": "1.0",
+      "source": {
+        "id": "class_session.update",
+        "type": "operation",
+        "label": "class_session.update"
+      },
+      "relation": "unresolved",
+      "confidence": 0.0,
+      "validation": {
+        "valid": true,
+        "errors": [],
+        "semantic_review_required": true,
+        "evidence_sequences_present": true
+      },
+      "evidence_refs": [],
+      "retrieval_ids": [],
+      "corpus_version": "1.0.0",
+      "selection_method": "cmom-rs-lexical-full-coverage",
+      "composition_method": "not-composed-no-complete-class-set"
+    },
+    {
+      "schema_version": "1.0",
+      "source": {
+        "id": "class_session.cancel",
+        "type": "operation",
+        "label": "class_session.cancel"
+      },
+      "relation": "unresolved",
+      "confidence": 0.0,
+      "validation": {
+        "valid": true,
+        "errors": [],
+        "semantic_review_required": true,
+        "evidence_sequences_present": true
+      },
+      "evidence_refs": [],
+      "retrieval_ids": [],
+      "corpus_version": "1.0.0",
+      "selection_method": "cmom-rs-lexical-full-coverage",
+      "composition_method": "not-composed-no-complete-class-set"
+    },
+    {
+      "schema_version": "1.0",
+      "source": {
+        "id": "enrollment.create",
+        "type": "operation",
+        "label": "enrollment.create"
+      },
+      "relation": "unresolved",
+      "confidence": 0.0,
+      "validation": {
+        "valid": true,
+        "errors": [],
+        "semantic_review_required": true,
+        "evidence_sequences_present": true
+      },
+      "evidence_refs": [],
+      "retrieval_ids": [],
+      "corpus_version": "1.0.0",
+      "selection_method": "cmom-rs-lexical-full-coverage",
+      "composition_method": "not-composed-no-complete-class-set"
+    },
+    {
+      "schema_version": "1.0",
+      "source": {
+        "id": "notification_log.list",
+        "type": "operation",
+        "label": "notification_log.list"
+      },
+      "relation": "unresolved",
+      "confidence": 0.0,
+      "validation": {
+        "valid": true,
+        "errors": [],
+        "semantic_review_required": true,
+        "evidence_sequences_present": true
+      },
+      "evidence_refs": [],
+      "retrieval_ids": [],
+      "corpus_version": "1.0.0",
+      "selection_method": "cmom-rs-lexical-full-coverage",
+      "composition_method": "not-composed-no-complete-class-set"
+    }
+  ]
+}

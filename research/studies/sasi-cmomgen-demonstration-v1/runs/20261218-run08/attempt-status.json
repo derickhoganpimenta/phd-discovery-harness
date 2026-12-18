@@ -1,0 +1,20 @@
+{
+  "run_token": "20261218-run08",
+  "discovery_run_id": 980190991,
+  "classification": "completed_without_mcp_context_treatment",
+  "counts_as_demonstration_result": false,
+  "target_reset_record": "reset.json",
+  "observations_persisted": 4,
+  "generated_api": true,
+  "semantic_context": {
+    "applied": false,
+    "worker_effective_configuration": {
+      "SASI_SEMANTIC_CONTEXT_MODE": "off",
+      "SASI_ALIGNMENT_MODE": "mcp"
+    },
+    "diagnosis": "A later worker recreation used values from .env rather than the explicitly intended MCP context configuration. The alignment-only path ran after inference and fell back while parsing LLM entity-map output."
+  },
+  "api_validation": "Pending; excluded from treatment results.",
+  "next_action": "Set the effective worker environment to semantic_context=mcp and alignment=off, verify inside container, then use a new reset target.",
+  "created_at_utc": "2026-12-18"
+}

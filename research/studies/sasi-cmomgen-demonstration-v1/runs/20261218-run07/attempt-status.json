@@ -1,0 +1,21 @@
+{
+  "run_token": "20261218-run07",
+  "discovery_run_id": 980190990,
+  "classification": "failed_during_llm_operation_normalization",
+  "counts_as_demonstration_result": false,
+  "target_reset_record": "reset.json",
+  "observations_persisted": 4,
+  "generated_api": false,
+  "semantic_mcp_transport": {
+    "observed": true,
+    "evidence": "User-provided container output showed a successful MCP session and repeated successful tool calls before inference failed.",
+    "transport_success_is_not_semantic_quality_evidence": true
+  },
+  "failure": {
+    "category": "internal",
+    "diagnostic": "KeyError: 'name' while post-processing LLM operations",
+    "heuristic_fallback_used": false
+  },
+  "remediation": "Normalize an absent operation ID from its HTTP method and absolute route, while labeling it as a syntactic route-derived ID; require usable operation paths and keep ontology hypotheses separate.",
+  "created_at_utc": "2026-12-18"
+}

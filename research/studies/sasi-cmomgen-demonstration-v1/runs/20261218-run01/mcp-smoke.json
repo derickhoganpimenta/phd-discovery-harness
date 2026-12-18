@@ -1,0 +1,60 @@
+{
+  "kind": "mcp_transport_smoke_check_not_target_result",
+  "query": "Membership",
+  "corpus_version": "1.0.0",
+  "corpus_split": "train",
+  "corpus_sha256": "7e5a42338b19c2433ed1369dfbcdc7419a542639635cc08b6e064eefde3b1305",
+  "selection_method": "cmom-rs-lexical-full-coverage",
+  "class_sets": [
+    {
+      "candidate_ids": [
+        "http://www.w3.org/ns/org#Membership"
+      ],
+      "candidates": [
+        {
+          "id": "http://www.w3.org/ns/org#Membership",
+          "label": "Membership",
+          "kind": "entity",
+          "namespace": "http://www.w3.org/ns/org#",
+          "label_property": "label"
+        }
+      ],
+      "score": 0.94,
+      "covered_tokens": [
+        "membership"
+      ],
+      "namespace_pattern": [
+        "http://www.w3.org/ns/org#"
+      ]
+    },
+    {
+      "candidate_ids": [
+        "http://www.w3.org/ns/org#hasMembership"
+      ],
+      "candidates": [
+        {
+          "id": "http://www.w3.org/ns/org#hasMembership",
+          "label": "membership",
+          "kind": "relation",
+          "namespace": "http://www.w3.org/ns/org#",
+          "label_property": "label"
+        }
+      ],
+      "score": 0.94,
+      "covered_tokens": [
+        "membership"
+      ],
+      "namespace_pattern": [
+        "http://www.w3.org/ns/org#"
+      ]
+    }
+  ],
+  "candidate_ids": [
+    [
+      "http://www.w3.org/ns/org#Membership"
+    ],
+    [
+      "http://www.w3.org/ns/org#hasMembership"
+    ]
+  ]
+}

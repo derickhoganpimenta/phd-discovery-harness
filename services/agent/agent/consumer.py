@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import hashlib
 import os
 import time
 
@@ -32,6 +33,11 @@ from agent.semantic_alignment.engine import align_operational_model
 
 BROKERS = os.environ.get("KAFKA_BROKERS", "localhost:9092").split(",")
 GROUP = "discovery-worker"
+
+
+def _json_sha256(value: dict) -> str:
+    serialized = json.dumps(value, sort_keys=True, ensure_ascii=False, separators=(",", ":"))
+    return hashlib.sha256(serialized.encode("utf-8")).hexdigest()
 
 
 def handle_discovery(run_id: int):
@@ -85,24 +91,82 @@ def handle_discovery(run_id: int):
             run = fetch_discovery_run(session, run_id)
             config = resolve_discovery_config(run)
 
-        model = infer_model(
-            observations,
-            run.get("context_prompt"),
-            llm_config=config.llm,
-            discovery_mode=config.discovery_mode,
-        )
+        semantic_context_mode = os.environ.get("SASI_SEMANTIC_CONTEXT_MODE", "off").strip().lower()
+        if semantic_context_mode not in {"off", "text", "mcp"}:
+            raise ValueError("SASI_SEMANTIC_CONTEXT_MODE must be off, text, or mcp")
+        composer_model = os.environ.get("SASI_COMPOSER_MODEL", "").strip()
+        alignment_mode = os.environ.get("SASI_ALIGNMENT_MODE", "off").strip().lower()
+
+        if semantic_context_mode in {"text", "mcp"}:
+            if config.llm is None or not config.llm.api_key or config.discovery_mode not in {"llm", "agent"}:
+                raise RuntimeError(
+                    "the CMOMgen demonstration requires discovery_mode llm/agent and an available LLM config"
+                )
+            seed_model = infer_model(
+                observations,
+                run.get("context_prompt"),
+                discovery_mode="heuristic",
+            )
+            seed_model_sha256 = _json_sha256(seed_model)
+            with get_session() as session:
+                persisted_observations = fetch_run_observations(session, run_id)
+            alignments, alignment_run = align_operational_model(
+                seed_model,
+                persisted_observations or observations,
+                transport=semantic_context_mode,
+                corpus_path=os.environ.get("SASI_ALIGNMENT_CORPUS"),
+                discovery_run_id=run_id,
+            )
+            if alignment_run.get("status") != "completed":
+                raise RuntimeError(
+                    f"SASI semantic-context retrieval did not complete: {alignment_run.get('error_category', 'unknown')}"
+                )
+            semantic_context = {
+                "interpretation": "Retrieved mappings are candidate hypotheses; they are not ground truth.",
+                "corpus_version": alignment_run.get("corpus_version"),
+                "proposals": alignments,
+            }
+            semantic_context_sha256 = _json_sha256(semantic_context)
+            seed_value = os.environ.get("SASI_SEED")
+            model = infer_model(
+                observations,
+                run.get("context_prompt"),
+                llm_config=config.llm,
+                discovery_mode=config.discovery_mode,
+                semantic_context=semantic_context,
+                llm_seed=int(seed_value) if seed_value else None,
+            )
+            model["semantic_alignments"] = alignments
+            model["semantic_alignment_run"] = alignment_run
+            model["semantic_context_run"] = {
+                "status": "applied",
+                "transport": semantic_context_mode,
+                "corpus_version": alignment_run.get("corpus_version"),
+                "corpus_split": alignment_run.get("corpus_split"),
+                "corpus_sha256": alignment_run.get("corpus_sha256"),
+                "source_model_sha256": seed_model_sha256,
+                "context_sha256": semantic_context_sha256,
+                "llm_model": config.llm.model,
+                "seed": int(seed_value) if seed_value else None,
+            }
+        else:
+            model = infer_model(
+                observations,
+                run.get("context_prompt"),
+                llm_config=config.llm,
+                discovery_mode=config.discovery_mode,
+            )
         model["discovery_mode"] = config.discovery_mode
         model["inference_source"] = config.inference_source
         model["browser_channel"] = config.browser_channel
         model["ui_profile"] = observations[0].get("state", {}).get("ui_surface") if observations else "server_html"
-        alignment_mode = os.environ.get("SASI_ALIGNMENT_MODE", "off").lower()
-        if alignment_mode == "mcp":
+        if semantic_context_mode == "off" and alignment_mode == "mcp":
             with get_session() as session:
                 persisted_observations = fetch_run_observations(session, run_id)
             alignments, alignment_run = align_operational_model(model, persisted_observations or observations)
             model["semantic_alignments"] = alignments
             model["semantic_alignment_run"] = alignment_run
-        else:
+        elif semantic_context_mode == "off":
             model["semantic_alignment_run"] = {"status": "disabled", "engine": alignment_mode}
         if config.llm:
             model["llm_model"] = config.llm.model

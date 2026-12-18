@@ -1,0 +1,54 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.invalid/sasi/experiment-run.v1.schema.json",
+  "title": "SASI experimental run manifest",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "experiment_id", "run_id", "arm", "started_at_utc", "status", "randomization", "code", "environment", "model", "data", "outputs", "execution"],
+  "properties": {
+    "schema_version": {"const": "1.0"},
+    "experiment_id": {"type": "string", "minLength": 1},
+    "run_id": {"type": "string", "minLength": 1},
+    "arm": {"enum": ["B0", "B1", "B2", "B3", "B4", "B3-ICL", "B4-ICL"]},
+    "block_id": {"type": "string"},
+    "target_slug": {"type": "string"},
+    "started_at_utc": {"type": "string", "format": "date-time"},
+    "finished_at_utc": {"type": ["string", "null"], "format": "date-time"},
+    "status": {"enum": ["completed", "failed", "blocked", "aborted"]},
+    "randomization": {
+      "type": "object", "additionalProperties": false,
+      "required": ["seed", "order_index"],
+      "properties": {"seed": {"type": "integer"}, "order_index": {"type": "integer", "minimum": 0}, "schedule_sha256": {"$ref": "#/$defs/sha256"}}
+    },
+    "code": {
+      "type": "object", "additionalProperties": false,
+      "required": ["harness_commit", "harness_dirty", "target_tree"],
+      "properties": {"harness_commit": {"type": "string"}, "harness_dirty": {"type": "boolean"}, "target_tree": {"type": "string"}, "upstream_cmomgen_commit": {"type": ["string", "null"]}, "patch_sha256": {"$ref": "#/$defs/sha256"}}
+    },
+    "environment": {
+      "type": "object", "additionalProperties": false,
+      "required": ["container_image_digests", "browser", "mcp_protocol_version"],
+      "properties": {"container_image_digests": {"type": "object", "additionalProperties": {"type": "string"}}, "browser": {"type": "string"}, "mcp_protocol_version": {"type": "string"}, "python": {"type": "string"}, "ruby": {"type": "string"}, "java": {"type": "string"}, "node": {"type": "string"}, "dependency_lock_sha256": {"type": "object", "additionalProperties": {"$ref": "#/$defs/sha256"}}}
+    },
+    "model": {
+      "type": "object", "additionalProperties": false,
+      "required": ["discovery_mode", "provider", "model_id", "temperature", "seed", "prompt_sha256"],
+      "properties": {"discovery_mode": {"type": "string"}, "provider": {"type": "string"}, "model_id": {"type": "string"}, "model_revision": {"type": ["string", "null"]}, "temperature": {"type": "number"}, "top_p": {"type": ["number", "null"]}, "max_tokens": {"type": ["integer", "null"]}, "seed": {"type": ["integer", "null"]}, "prompt_sha256": {"$ref": "#/$defs/sha256"}, "response_ids": {"type": "array", "items": {"type": "string"}}}
+    },
+    "data": {
+      "type": "object", "additionalProperties": false,
+      "required": ["target_reset_id", "initial_state_sha256", "corpus_version", "corpus_sha256", "ground_truth_version", "ground_truth_sha256", "condition_payload_sha256"],
+      "properties": {"target_reset_id": {"type": "string"}, "initial_state_sha256": {"$ref": "#/$defs/sha256"}, "corpus_version": {"type": "string"}, "corpus_sha256": {"$ref": "#/$defs/sha256"}, "corpus_split": {"enum": ["train", "development", "test", "neutral_placebo", "none"]}, "ground_truth_version": {"type": "string"}, "ground_truth_sha256": {"$ref": "#/$defs/sha256"}, "condition_payload_sha256": {"$ref": "#/$defs/sha256"}, "retrieved_example_ids": {"type": "array", "items": {"type": "string"}}}
+    },
+    "outputs": {"type": "object", "additionalProperties": {"$ref": "#/$defs/sha256"}},
+    "execution": {
+      "type": "object", "additionalProperties": false,
+      "required": ["mcp_calls", "tool_calls", "duration_seconds", "fallback", "policy_violations"],
+      "properties": {"mcp_calls": {"type": "integer", "minimum": 0}, "tool_calls": {"type": "array", "items": {"type": "object", "required": ["name", "status", "duration_ms", "args_sha256", "result_sha256"], "properties": {"name": {"type": "string"}, "status": {"type": "string"}, "duration_ms": {"type": "number", "minimum": 0}, "args_sha256": {"$ref": "#/$defs/sha256"}, "result_sha256": {"$ref": "#/$defs/sha256"}, "retrieval_ids": {"type": "array", "items": {"type": "string"}}}}}, "duration_seconds": {"type": "number", "minimum": 0}, "tokens_in": {"type": ["integer", "null"]}, "tokens_out": {"type": ["integer", "null"]}, "cost_usd": {"type": ["number", "null"], "minimum": 0}, "fallback": {"type": "boolean"}, "policy_violations": {"type": "array", "items": {"type": "string"}}, "failure_category": {"type": ["string", "null"]}}
+    },
+    "evaluation": {"type": "object"},
+    "api_validation": {"type": "object"},
+    "sanitization": {"type": "object", "properties": {"checked": {"type": "boolean"}, "redactions": {"type": "array", "items": {"type": "string"}}}}
+  },
+  "$defs": {"sha256": {"type": "string", "pattern": "^[a-f0-9]{64}$"}}
+}

@@ -97,6 +97,7 @@ services:
       - ./services/agent:/app
       - ./schemas:/schemas
       - harness_storage:/storage
+      - ${SASI_ALIGNMENT_CORPUS_FILE:-./research/alignment-corpus.json}:/research/alignment-corpus.json:ro
     environment:
       DATABASE_URL: postgres://${POSTGRES_USER:-harness}:${POSTGRES_PASSWORD:-harness}@postgres:5432/${POSTGRES_DB:-harness_development}
       KAFKA_BROKERS: redpanda:9092
@@ -110,6 +111,9 @@ services:
       PLATFORM_URL: http://platform:4000
       INTERNAL_API_TOKEN: ${INTERNAL_API_TOKEN:-dev-internal-token}
       SASI_ALIGNMENT_MODE: ${SASI_ALIGNMENT_MODE:-off}
+      SASI_SEMANTIC_CONTEXT_MODE: ${SASI_SEMANTIC_CONTEXT_MODE:-off}
+      SASI_SEED: ${SASI_SEED:-}
+      SASI_ALIGNMENT_CORPUS: /research/alignment-corpus.json
       SASI_MCP_URL: ${SASI_MCP_URL:-http://semantic-mcp:8000/mcp}
       SASI_MCP_TIMEOUT: ${SASI_MCP_TIMEOUT:-5}
       SASI_COMPOSER_MODEL: ${SASI_COMPOSER_MODEL:-}
@@ -132,10 +136,11 @@ services:
         condition: service_started
     volumes:
       - ./services/agent:/app:ro
-      - ./research/alignment-corpus.json:/research/alignment-corpus.json:ro
+      - ${SASI_ALIGNMENT_CORPUS_FILE:-./research/alignment-corpus.json}:/research/alignment-corpus.json:ro
     environment:
       PYTHONPATH: /app
       SASI_ALIGNMENT_CORPUS: /research/alignment-corpus.json
+      SASI_SEMANTIC_CONTEXT_MODE: ${SASI_SEMANTIC_CONTEXT_MODE:-off}
       SASI_MCP_HOST: 0.0.0.0
       SASI_MCP_PORT: "8000"
     ports:

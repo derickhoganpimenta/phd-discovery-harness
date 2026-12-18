@@ -1,0 +1,12 @@
+{
+  "repository": "https://github.com/liseda-lab/CMOMgen.git",
+  "ref": "refs/heads/main",
+  "commit": "d406ded287b40b3ec110d83d51befb497a49e2eb",
+  "tree": "8b3c3f77527a61becbbeb5fa854d70b8d0cb990f",
+  "license_file_found_at_repository_root": false,
+  "execution_policy": {
+    "isolated_checkout_only": true,
+    "vendor_into_harness": false,
+    "allow_model_api_calls_without_explicit_run_flag": false
+  }
+}

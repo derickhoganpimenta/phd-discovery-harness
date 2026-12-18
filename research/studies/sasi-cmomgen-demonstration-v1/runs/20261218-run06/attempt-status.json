@@ -1,0 +1,22 @@
+{
+  "run_token": "20261218-run06",
+  "discovery_run_id": 980190989,
+  "classification": "failed_during_semantic_context_inference",
+  "counts_as_demonstration_result": false,
+  "target_reset_record": "reset.json",
+  "observations_persisted": 4,
+  "generated_api": false,
+  "semantic_mcp_transport": {
+    "observed": true,
+    "evidence": "User-provided sanitized Docker logs show an MCP session, repeated successful POST /mcp responses and CallToolRequest processing before inference failed.",
+    "transport_success_is_not_semantic_quality_evidence": true
+  },
+  "failure": {
+    "category": "internal",
+    "reported_message": "semantic-context inference failed; treatment run must not fall back",
+    "detail": "The underlying LiteLLM/provider exception was hidden by the prior error wrapper. Diagnostic reporting now includes exception type and a redacted, bounded message.",
+    "heuristic_fallback_used": false
+  },
+  "next_action": "Rebuild/recreate agent-worker with the diagnostic change and repeat from a new deterministic target reset; do not rerun on the used target state.",
+  "created_at_utc": "2026-12-18"
+}

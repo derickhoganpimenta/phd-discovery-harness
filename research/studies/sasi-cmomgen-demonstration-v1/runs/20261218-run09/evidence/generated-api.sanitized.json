@@ -1,0 +1,1127 @@
+{
+  "openapi": {
+    "info": {
+      "title": "Generated API — phd-pilot-base-demo-20261218-run09",
+      "version": "1.0.0",
+      "description": "Authenticate first via POST /phd-pilot-base-demo-20261218-run09/v1/session, then pass the returned token as Authorization: Bearer <token> on all data endpoints.",
+      "x-state-transitions": [
+        {
+          "to": "suspended",
+          "from": "active",
+          "action": "membership.suspend",
+          "entity": "Membership"
+        },
+        {
+          "to": "active",
+          "from": "suspended",
+          "action": "membership.reactivate",
+          "entity": "Membership"
+        },
+        {
+          "to": "cancelled",
+          "from": "active",
+          "action": "membership.cancel",
+          "entity": "Membership"
+        },
+        {
+          "to": "cancelled",
+          "from": "scheduled",
+          "action": "class_session.cancel",
+          "entity": "ClassSession"
+        },
+        {
+          "to": "cancelled",
+          "from": "confirmed",
+          "action": "enrollment.cancel",
+          "entity": "Enrollment"
+        }
+      ]
+    },
+    "tags": [
+      {
+        "name": "Authentication",
+        "description": "Target system login"
+      }
+    ],
+    "paths": {
+      "/phd-pilot-base-demo-20261218-run09/v1/members": {
+        "get": {
+          "tags": [
+            "member"
+          ],
+          "summary": "member.list",
+          "security": [
+            {
+              "TargetSession": []
+            }
+          ],
+          "responses": {
+            "200": {
+              "content": {
+                "application/json": {
+                  "schema": {
+                    "type": "object",
+                    "properties": {
+                      "count": {
+                        "type": "integer"
+                      },
+                      "members": {
+                        "type": "array",
+                        "items": {
+                          "type": "object",
+                          "properties": {
+                            "id": {
+                              "type": "integer",
+                              "description": "Extracted from list row link when available"
+                            },
+                            "raw": {
+                              "type": "string",
+                              "description": "Unstructured row text fallback"
+                            },
+                            "url": {
+                              "type": "string",
+                              "description": "Detail page URL from list row link"
+                            },
+                            "name": {
+                              "type": "string"
+                            },
+                            "email": {
+                              "type": "string"
+                            },
+                            "phone": {
+                              "type": "string"
+                            },
+                            "status": {
+                              "type": "string"
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              },
+              "description": "Success"
+            },
+            "201": {
+              "description": "Created"
+            },
+            "422": {
+              "description": "Validation error"
+            }
+          },
+          "parameters": [
+            {
+              "in": "query",
+              "name": "q",
+              "schema": {
+                "type": "string"
+              },
+              "required": false,
+              "description": "Search query (member.search alias)"
+            }
+          ],
+          "operationId": "member_list"
+        }
+      },
+      "/phd-pilot-base-demo-20261218-run09/v1/session": {
+        "post": {
+          "tags": [
+            "Authentication"
+          ],
+          "summary": "Authenticate with target system credentials",
+          "security": [],
+          "responses": {
+            "200": {
+              "content": {
+                "application/json": {
+                  "schema": {
+                    "type": "object",
+                    "required": [
+                      "token",
+                      "type"
+                    ],
+                    "properties": {
+                      "type": {
+                        "enum": [
+                          "target_session"
+                        ],
+                        "type": "string"
+                      },
+                      "token": {
+                        "type": "string"
+                      }
+                    }
+                  }
+                }
+              },
+              "description": "Session created"
+            },
+            "400": {
+              "description": "Missing target credentials"
+            },
+            "401": {
+              "description": "Invalid credentials or missing platform API key"
+            }
+          },
+          "description": "Exchange target-system login credentials for a session token. Use that token as `Authorization: Bearer <token>` on all other endpoints. For public targets, call with an empty body to obtain an anonymous session.",
+          "operationId": "create_session",
+          "requestBody": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "email": {
+                      "type": "string",
+                      "format": "email"
+                    },
+                    "password": {
+                      "type": "string",
+                      "format": "password"
+                    }
+                  }
+                }
+              }
+            },
+            "required": true
+          }
+        }
+      },
+      "/phd-pilot-base-demo-20261218-run09/v1/memberships": {
+        "get": {
+          "tags": [
+            "membership"
+          ],
+          "summary": "membership.list",
+          "security": [
+            {
+              "TargetSession": []
+            }
+          ],
+          "responses": {
+            "200": {
+              "content": {
+                "application/json": {
+                  "schema": {
+                    "type": "object",
+                    "properties": {
+                      "count": {
+                        "type": "integer"
+                      },
+                      "memberships": {
+                        "type": "array",
+                        "items": {
+                          "type": "object",
+                          "properties": {
+                            "id": {
+                              "type": "integer",
+                              "description": "Extracted from list row link when available"
+                            },
+                            "raw": {
+                              "type": "string",
+                              "description": "Unstructured row text fallback"
+                            },
+                            "url": {
+                              "type": "string",
+                              "description": "Detail page URL from list row link"
+                            },
+                            "plan": {
+                              "type": "string"
+                            },
+                            "member": {
+                              "type": "string"
+                            },
+                            "status": {
+                              "type": "string"
+                            },
+                            "started": {
+                              "type": "string"
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              },
+              "description": "Success"
+            },
+            "201": {
+              "description": "Created"
+            },
+            "422": {
+              "description": "Validation error"
+            }
+          },
+          "operationId": "membership_list"
+        }
+      },
+      "/phd-pilot-base-demo-20261218-run09/v1/members/{id}": {
+        "get": {
+          "tags": [
+            "member"
+          ],
+          "summary": "member.view",
+          "security": [
+            {
+              "TargetSession": []
+            }
+          ],
+          "responses": {
+            "200": {
+              "description": "Success"
+            },
+            "201": {
+              "description": "Created"
+            },
+            "422": {
+              "description": "Validation error"
+            }
+          },
+          "operationId": "member_view"
+        }
+      },
+      "/phd-pilot-base-demo-20261218-run09/v1/class_sessions": {
+        "get": {
+          "tags": [
+            "class_session"
+          ],
+          "summary": "class_session.list",
+          "security": [
+            {
+              "TargetSession": []
+            }
+          ],
+          "responses": {
+            "200": {
+              "content": {
+                "application/json": {
+                  "schema": {
+                    "type": "object",
+                    "properties": {
+                      "count": {
+                        "type": "integer"
+                      },
+                      "class_sessions": {
+                        "type": "array",
+                        "items": {
+                          "type": "object",
+                          "properties": {
+                            "id": {
+                              "type": "integer",
+                              "description": "Extracted from list row link when available"
+                            },
+                            "raw": {
+                              "type": "string",
+                              "description": "Unstructured row text fallback"
+                            },
+                            "url": {
+                              "type": "string",
+                              "description": "Detail page URL from list row link"
+                            },
+                            "title": {
+                              "type": "string"
+                            },
+                            "starts": {
+                              "type": "string"
+                            },
+                            "status": {
+                              "type": "string"
+                            },
+                            "enrollment": {
+                              "type": "string"
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              },
+              "description": "Success"
+            },
+            "201": {
+              "description": "Created"
+            },
+            "422": {
+              "description": "Validation error"
+            }
+          },
+          "operationId": "class_session_list"
+        }
+      },
+      "/phd-pilot-base-demo-20261218-run09/v1/memberships/{id}": {
+        "get": {
+          "tags": [
+            "membership"
+          ],
+          "summary": "membership.view",
+          "security": [
+            {
+              "TargetSession": []
+            }
+          ],
+          "responses": {
+            "200": {
+              "description": "Success"
+            },
+            "201": {
+              "description": "Created"
+            },
+            "422": {
+              "description": "Validation error"
+            }
+          },
+          "operationId": "membership_view"
+        }
+      },
+      "/phd-pilot-base-demo-20261218-run09/v1/notification_logs": {
+        "get": {
+          "tags": [
+            "notification_log"
+          ],
+          "summary": "notification_log.list",
+          "security": [
+            {
+              "TargetSession": []
+            }
+          ],
+          "responses": {
+            "200": {
+              "content": {
+                "application/json": {
+                  "schema": {
+                    "type": "object",
+                    "properties": {
+                      "count": {
+                        "type": "integer"
+                      },
+                      "notification_logs": {
+                        "type": "array",
+                        "items": {
+                          "type": "object",
+                          "properties": {
+                            "id": {
+                              "type": "integer",
+                              "description": "Extracted from list row link when available"
+                            },
+                            "raw": {
+                              "type": "string",
+                              "description": "Unstructured row text fallback"
+                            },
+                            "url": {
+                              "type": "string",
+                              "description": "Detail page URL from list row link"
+                            },
+                            "name": {
+                              "type": "string"
+                            },
+                            "status": {
+                              "type": "string"
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              },
+              "description": "Success"
+            },
+            "201": {
+              "description": "Created"
+            },
+            "422": {
+              "description": "Validation error"
+            }
+          },
+          "operationId": "notification_log_list"
+        }
+      },
+      "/phd-pilot-base-demo-20261218-run09/v1/class_sessions/{id}": {
+        "get": {
+          "tags": [
+            "class_session"
+          ],
+          "summary": "class_session.view",
+          "security": [
+            {
+              "TargetSession": []
+            }
+          ],
+          "responses": {
+            "200": {
+              "description": "Success"
+            },
+            "201": {
+              "description": "Created"
+            },
+            "422": {
+              "description": "Validation error"
+            }
+          },
+          "operationId": "class_session_view"
+        }
+      },
+      "/phd-pilot-base-demo-20261218-run09/v1/notification_logs/{id}": {
+        "get": {
+          "tags": [
+            "notification_log"
+          ],
+          "summary": "notification_log.view",
+          "security": [
+            {
+              "TargetSession": []
+            }
+          ],
+          "responses": {
+            "200": {
+              "description": "Success"
+            },
+            "201": {
+              "description": "Created"
+            },
+            "422": {
+              "description": "Validation error"
+            }
+          },
+          "operationId": "notification_log_view"
+        }
+      }
+    },
+    "openapi": "3.1.0",
+    "components": {
+      "securitySchemes": {
+        "TargetSession": {
+          "type": "http",
+          "scheme": "bearer",
+          "description": "Target session token returned by POST /{slug}/v1/session. Use the email and password of a user on the target system.",
+          "bearerFormat": "target_session"
+        },
+        "PlatformApiKey": {
+          "in": "header",
+          "name": "X-Platform-Api-Key",
+          "type": "apiKey",
+          "description": "Platform API key. Required when the target access mode is restricted."
+        }
+      }
+    }
+  },
+  "runtime_manifest": {
+    "adapter": "browser",
+    "operations": {
+      "member.list": {
+        "path": "/phd-pilot-base-demo-20261218-run09/v1/members",
+        "method": "GET",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "q",
+            "schema": {
+              "type": "string"
+            },
+            "required": false,
+            "description": "Search query (member.search alias)"
+          }
+        ],
+        "requestBody": null,
+        "target_path": "/members",
+        "listDiscovery": {
+          "columns": [
+            "Name",
+            "Email",
+            "Phone",
+            "Status"
+          ],
+          "pagination": {
+            "style": null,
+            "next_url": null,
+            "param_name": null,
+            "total_hint": null,
+            "current_page": 1,
+            "has_pagination": false
+          },
+          "sample_ids": [
+            20,
+            14,
+            15
+          ],
+          "id_in_links": true
+        },
+        "responseSchema": {
+          "type": "object",
+          "properties": {
+            "count": {
+              "type": "integer"
+            },
+            "members": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "integer",
+                    "description": "Extracted from list row link when available"
+                  },
+                  "raw": {
+                    "type": "string",
+                    "description": "Unstructured row text fallback"
+                  },
+                  "url": {
+                    "type": "string",
+                    "description": "Detail page URL from list row link"
+                  },
+                  "name": {
+                    "type": "string"
+                  },
+                  "email": {
+                    "type": "string"
+                  },
+                  "phone": {
+                    "type": "string"
+                  },
+                  "status": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "networkDiscovery": null
+      },
+      "member.view": {
+        "path": "/phd-pilot-base-demo-20261218-run09/v1/members/{id}",
+        "method": "GET",
+        "parameters": [],
+        "requestBody": null,
+        "target_path": "/members/{id}",
+        "listDiscovery": null,
+        "responseSchema": null,
+        "networkDiscovery": null
+      },
+      "membership.list": {
+        "path": "/phd-pilot-base-demo-20261218-run09/v1/memberships",
+        "method": "GET",
+        "parameters": [],
+        "requestBody": null,
+        "target_path": "/memberships",
+        "listDiscovery": {
+          "columns": [
+            "Member",
+            "Plan",
+            "Status",
+            "Started"
+          ],
+          "pagination": {
+            "style": null,
+            "next_url": null,
+            "param_name": null,
+            "total_hint": null,
+            "current_page": 1,
+            "has_pagination": false
+          },
+          "sample_ids": [
+            16,
+            14,
+            13
+          ],
+          "id_in_links": true
+        },
+        "responseSchema": {
+          "type": "object",
+          "properties": {
+            "count": {
+              "type": "integer"
+            },
+            "memberships": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "integer",
+                    "description": "Extracted from list row link when available"
+                  },
+                  "raw": {
+                    "type": "string",
+                    "description": "Unstructured row text fallback"
+                  },
+                  "url": {
+                    "type": "string",
+                    "description": "Detail page URL from list row link"
+                  },
+                  "plan": {
+                    "type": "string"
+                  },
+                  "member": {
+                    "type": "string"
+                  },
+                  "status": {
+                    "type": "string"
+                  },
+                  "started": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "networkDiscovery": null
+      },
+      "membership.view": {
+        "path": "/phd-pilot-base-demo-20261218-run09/v1/memberships/{id}",
+        "method": "GET",
+        "parameters": [],
+        "requestBody": null,
+        "target_path": "/memberships/{id}",
+        "listDiscovery": null,
+        "responseSchema": null,
+        "networkDiscovery": null
+      },
+      "class_session.list": {
+        "path": "/phd-pilot-base-demo-20261218-run09/v1/class_sessions",
+        "method": "GET",
+        "parameters": [],
+        "requestBody": null,
+        "target_path": "/class_sessions",
+        "listDiscovery": {
+          "columns": [
+            "Title",
+            "Starts",
+            "Status",
+            "Enrollment"
+          ],
+          "pagination": {
+            "style": null,
+            "next_url": null,
+            "param_name": null,
+            "total_hint": null,
+            "current_page": 1,
+            "has_pagination": false
+          },
+          "sample_ids": [
+            17,
+            16,
+            13
+          ],
+          "id_in_links": true
+        },
+        "responseSchema": {
+          "type": "object",
+          "properties": {
+            "count": {
+              "type": "integer"
+            },
+            "class_sessions": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "integer",
+                    "description": "Extracted from list row link when available"
+                  },
+                  "raw": {
+                    "type": "string",
+                    "description": "Unstructured row text fallback"
+                  },
+                  "url": {
+                    "type": "string",
+                    "description": "Detail page URL from list row link"
+                  },
+                  "title": {
+                    "type": "string"
+                  },
+                  "starts": {
+                    "type": "string"
+                  },
+                  "status": {
+                    "type": "string"
+                  },
+                  "enrollment": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "networkDiscovery": null
+      },
+      "class_session.view": {
+        "path": "/phd-pilot-base-demo-20261218-run09/v1/class_sessions/{id}",
+        "method": "GET",
+        "parameters": [],
+        "requestBody": null,
+        "target_path": "/class_sessions/{id}",
+        "listDiscovery": null,
+        "responseSchema": null,
+        "networkDiscovery": null
+      },
+      "notification_log.list": {
+        "path": "/phd-pilot-base-demo-20261218-run09/v1/notification_logs",
+        "method": "GET",
+        "parameters": [],
+        "requestBody": null,
+        "target_path": "/notification_logs",
+        "listDiscovery": {
+          "columns": [
+            "Name",
+            "Status"
+          ],
+          "pagination": {
+            "style": null,
+            "next_url": null,
+            "param_name": null,
+            "total_hint": null,
+            "current_page": 1,
+            "has_pagination": false
+          },
+          "sample_ids": [
+            20,
+            19,
+            18
+          ],
+          "id_in_links": true
+        },
+        "responseSchema": {
+          "type": "object",
+          "properties": {
+            "count": {
+              "type": "integer"
+            },
+            "notification_logs": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "integer",
+                    "description": "Extracted from list row link when available"
+                  },
+                  "raw": {
+                    "type": "string",
+                    "description": "Unstructured row text fallback"
+                  },
+                  "url": {
+                    "type": "string",
+                    "description": "Detail page URL from list row link"
+                  },
+                  "name": {
+                    "type": "string"
+                  },
+                  "status": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "networkDiscovery": null
+      },
+      "notification_log.view": {
+        "path": "/phd-pilot-base-demo-20261218-run09/v1/notification_logs/{id}",
+        "method": "GET",
+        "parameters": [],
+        "requestBody": null,
+        "target_path": "/notification_logs/{id}",
+        "listDiscovery": null,
+        "responseSchema": null,
+        "networkDiscovery": null
+      }
+    },
+    "ui_profile": "server_html",
+    "postman_collection": {
+      "auth": {
+        "type": "bearer",
+        "bearer": [
+          {
+            "key": "token",
+            "type": "string",
+            "value": "{{targetSessionToken}}"
+          }
+        ]
+      },
+      "info": {
+        "name": "Generated API — phd-pilot-base-demo-20261218-run09",
+        "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+        "description": "Postman collection for phd-pilot-base-demo-20261218-run09. Run 'Create session' first, then call the data endpoints."
+      },
+      "item": [
+        {
+          "item": [
+            {
+              "name": "Create session",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "const body = pm.response.json();",
+                      "pm.collectionVariables.set('targetSessionToken', body.token);",
+                      "pm.test('session token received', function () {",
+                      "  pm.expect(body.token).to.be.a('string').and.not.empty;",
+                      "});"
+                    ],
+                    "type": "text/javascript"
+                  }
+                }
+              ],
+              "request": {
+                "url": {
+                  "raw": "http://api.localhost:8080/phd-pilot-base-demo-20261218-run09/v1/session",
+                  "host": [
+                    "http://api.localhost:8080"
+                  ],
+                  "path": [
+                    "phd-pilot-base-demo-20261218-run09",
+                    "v1",
+                    "session"
+                  ]
+                },
+                "auth": {
+                  "type": "noauth"
+                },
+                "body": {
+                  "raw": "{\n  \"email\": \"user@example.com\",\n  \"password\": \"secret\"\n}",
+                  "mode": "raw"
+                },
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "method": "POST",
+                "description": "Authenticate with credentials from the target system. The returned token is saved to the targetSessionToken collection variable."
+              }
+            }
+          ],
+          "name": "Authentication"
+        },
+        {
+          "name": "class_session.list",
+          "request": {
+            "url": {
+              "raw": "http://api.localhost:8080/phd-pilot-base-demo-20261218-run09/v1/class_sessions",
+              "host": [
+                "http://api.localhost:8080"
+              ],
+              "path": [
+                "phd-pilot-base-demo-20261218-run09",
+                "v1",
+                "class_sessions"
+              ]
+            },
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{targetSessionToken}}"
+              }
+            ],
+            "method": "GET",
+            "description": "class_session.list"
+          }
+        },
+        {
+          "name": "class_session.view",
+          "request": {
+            "url": {
+              "raw": "http://api.localhost:8080/phd-pilot-base-demo-20261218-run09/v1/class_sessions/{id}",
+              "host": [
+                "http://api.localhost:8080"
+              ],
+              "path": [
+                "phd-pilot-base-demo-20261218-run09",
+                "v1",
+                "class_sessions",
+                "{id}"
+              ]
+            },
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{targetSessionToken}}"
+              }
+            ],
+            "method": "GET",
+            "description": "class_session.view"
+          }
+        },
+        {
+          "name": "member.list",
+          "request": {
+            "url": {
+              "raw": "http://api.localhost:8080/phd-pilot-base-demo-20261218-run09/v1/members",
+              "host": [
+                "http://api.localhost:8080"
+              ],
+              "path": [
+                "phd-pilot-base-demo-20261218-run09",
+                "v1",
+                "members"
+              ],
+              "query": [
+                {
+                  "key": "q",
+                  "value": "",
+                  "disabled": true,
+                  "description": "Search query (member.search alias)"
+                }
+              ]
+            },
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{targetSessionToken}}"
+              }
+            ],
+            "method": "GET",
+            "description": "member.list"
+          }
+        },
+        {
+          "name": "member.view",
+          "request": {
+            "url": {
+              "raw": "http://api.localhost:8080/phd-pilot-base-demo-20261218-run09/v1/members/{id}",
+              "host": [
+                "http://api.localhost:8080"
+              ],
+              "path": [
+                "phd-pilot-base-demo-20261218-run09",
+                "v1",
+                "members",
+                "{id}"
+              ]
+            },
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{targetSessionToken}}"
+              }
+            ],
+            "method": "GET",
+            "description": "member.view"
+          }
+        },
+        {
+          "name": "membership.list",
+          "request": {
+            "url": {
+              "raw": "http://api.localhost:8080/phd-pilot-base-demo-20261218-run09/v1/memberships",
+              "host": [
+                "http://api.localhost:8080"
+              ],
+              "path": [
+                "phd-pilot-base-demo-20261218-run09",
+                "v1",
+                "memberships"
+              ]
+            },
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{targetSessionToken}}"
+              }
+            ],
+            "method": "GET",
+            "description": "membership.list"
+          }
+        },
+        {
+          "name": "membership.view",
+          "request": {
+            "url": {
+              "raw": "http://api.localhost:8080/phd-pilot-base-demo-20261218-run09/v1/memberships/{id}",
+              "host": [
+                "http://api.localhost:8080"
+              ],
+              "path": [
+                "phd-pilot-base-demo-20261218-run09",
+                "v1",
+                "memberships",
+                "{id}"
+              ]
+            },
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{targetSessionToken}}"
+              }
+            ],
+            "method": "GET",
+            "description": "membership.view"
+          }
+        },
+        {
+          "name": "notification_log.list",
+          "request": {
+            "url": {
+              "raw": "http://api.localhost:8080/phd-pilot-base-demo-20261218-run09/v1/notification_logs",
+              "host": [
+                "http://api.localhost:8080"
+              ],
+              "path": [
+                "phd-pilot-base-demo-20261218-run09",
+                "v1",
+                "notification_logs"
+              ]
+            },
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{targetSessionToken}}"
+              }
+            ],
+            "method": "GET",
+            "description": "notification_log.list"
+          }
+        },
+        {
+          "name": "notification_log.view",
+          "request": {
+            "url": {
+              "raw": "http://api.localhost:8080/phd-pilot-base-demo-20261218-run09/v1/notification_logs/{id}",
+              "host": [
+                "http://api.localhost:8080"
+              ],
+              "path": [
+                "phd-pilot-base-demo-20261218-run09",
+                "v1",
+                "notification_logs",
+                "{id}"
+              ]
+            },
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{targetSessionToken}}"
+              }
+            ],
+            "method": "GET",
+            "description": "notification_log.view"
+          }
+        }
+      ],
+      "variable": [
+        {
+          "key": "baseUrl",
+          "value": "http://api.localhost:8080"
+        },
+        {
+          "key": "targetSessionToken",
+          "value": ""
+        },
+        {
+          "key": "platformApiKey",
+          "value": ""
+        }
+      ]
+    }
+  }
+}

@@ -5,6 +5,7 @@ from __future__ import annotations
 import json
 import logging
 import os
+import re
 
 from agent.explorer.network_api_inferencer import (
     collect_network_entries,
@@ -25,12 +26,22 @@ CATALOG_TRANSITIONS = [
 ]
 
 
+def _safe_provider_error(exc: Exception) -> str:
+    """Keep useful provider diagnostics while preventing credential leakage."""
+    message = str(exc)
+    message = re.sub(r"(?i)(bearer\s+)[A-Za-z0-9._~+/-]+=*", r"\1[REDACTED]", message)
+    message = re.sub(r"\bsk-[A-Za-z0-9_-]{8,}\b", "[REDACTED_API_KEY]", message)
+    return message[:1000]
+
+
 def infer_model(
     observations: list[dict],
     context_prompt: str | None,
     llm_config=None,
     *,
     discovery_mode: str = "heuristic",
+    semantic_context: dict | None = None,
+    llm_seed: int | None = None,
 ) -> dict:
     """Heuristic inference; uses LiteLLM when API key is configured."""
     if discovery_mode == "scripted":
@@ -48,6 +59,8 @@ def infer_model(
         api_key = os.environ.get("OPENAI_API_KEY") or os.environ.get("ANTHROPIC_API_KEY")
 
     use_llm = discovery_mode in ("llm", "agent") and api_key
+    if semantic_context is not None and not use_llm:
+        raise RuntimeError("semantic-context treatment requires a configured LLM; heuristic fallback is not allowed")
     if use_llm:
         try:
             import litellm
@@ -55,8 +68,18 @@ def infer_model(
             prompt = {
                 "context": context_prompt,
                 "observations": observations,
-                "instruction": "Infer entities and normalized operations from UI observations. Return JSON with keys entities, operations.",
+                "instruction": (
+                    "Infer entities and normalized operations from UI observations. Return a JSON object with keys "
+                    "entities and operations. Each operation must include an absolute path and HTTP method; include "
+                    "a stable dotted name when it can be supported by the observations."
+                ),
             }
+            if semantic_context is not None:
+                prompt["semantic_context"] = semantic_context
+                prompt["instruction"] += (
+                    " Treat semantic_context mappings as candidate hypotheses, not ground truth. "
+                    "Use them only when supported by the observations; do not add operations unsupported by observations."
+                )
             completion_kwargs = {
                 "model": model_name,
                 "messages": [{"role": "user", "content": json.dumps(prompt)}],
@@ -64,11 +87,14 @@ def infer_model(
                 "api_key": api_key,
                 "temperature": 0,
             }
+            if llm_seed is not None:
+                completion_kwargs["seed"] = int(llm_seed)
             if api_base:
                 completion_kwargs["api_base"] = api_base
             response = litellm.completion(**completion_kwargs)
             content = response.choices[0].message.content
             parsed = json.loads(content)
+            parsed["operations"] = _normalize_llm_operations(parsed.get("operations", []))
             parsed["source"] = "llm"
             parsed["llm_model"] = model_name
             parsed["transitions"] = merge_catalog_transitions(
@@ -80,6 +106,11 @@ def infer_model(
             parsed["operations"] = _apply_network_discovery(parsed.get("operations", []), observations)
             return parsed
         except Exception as exc:
+            if semantic_context is not None:
+                detail = _safe_provider_error(exc)
+                raise RuntimeError(
+                    f"semantic-context inference failed ({type(exc).__name__}): {detail}; treatment run must not fall back"
+                ) from exc
             logger.warning("LLM inference failed, falling back to heuristic: %s", exc)
 
     if discovery_mode == "agent":
@@ -112,6 +143,61 @@ def infer_model(
         "context_prompt": context_prompt,
         "transitions": merge_catalog_transitions(build_transitions(observations), CATALOG_TRANSITIONS),
     }
+
+
+def _normalize_llm_operations(operations) -> list[dict]:
+    """Validate generated operations and fill missing IDs from their HTTP route.
+
+    The operation ID is a syntactic label for the generated API. Deriving it
+    from method/path does not assert semantic equivalence with any ontology.
+    """
+    if not isinstance(operations, list):
+        raise ValueError("LLM response field 'operations' must be an array")
+
+    normalized = []
+    for index, value in enumerate(operations):
+        if not isinstance(value, dict):
+            logger.warning("Skipping malformed LLM operation at index %s", index)
+            continue
+        operation = dict(value)
+        path = operation.get("path")
+        if not isinstance(path, str) or not path.startswith("/"):
+            logger.warning("Skipping LLM operation without an absolute path at index %s", index)
+            continue
+
+        method = str(operation.get("method") or "GET").upper()
+        if method not in {"GET", "POST", "PUT", "PATCH", "DELETE"}:
+            logger.warning("Skipping LLM operation with unsupported method at index %s", index)
+            continue
+        operation["method"] = method
+
+        if not isinstance(operation.get("name"), str) or not operation["name"].strip():
+            segments = [part for part in path.strip("/").split("/") if part]
+            resource = next(
+                (part for part in reversed(segments) if not (part.startswith("{") and part.endswith("}"))),
+                "resource",
+            )
+            resource = resource.removesuffix(".json")
+            if resource.endswith("ies") and len(resource) > 3:
+                resource = resource[:-3] + "y"
+            elif resource.endswith("s") and not resource.endswith("ss") and len(resource) > 1:
+                resource = resource[:-1]
+
+            has_id = any(part.startswith("{") and part.endswith("}") for part in segments)
+            suffix = {
+                "GET": "view" if has_id else "list",
+                "POST": "create",
+                "PUT": "update",
+                "PATCH": "update",
+                "DELETE": "delete",
+            }[method]
+            operation["name"] = f"{resource}.{suffix}"
+            operation["name_source"] = "derived_from_http_route"
+        normalized.append(operation)
+
+    if not normalized:
+        raise ValueError("LLM response contained no operations with usable HTTP paths")
+    return normalized
 
 
 def _catalog_model(context_prompt, observations, source="catalog") -> dict:
@@ -209,7 +295,10 @@ def _apply_probe_hints(operations: list[dict], observations: list[dict]) -> None
             by_operation[op_name] = obs
 
     for op in operations:
-        probe = by_operation.get(op["name"])
+        operation_name = op.get("name")
+        if not operation_name:
+            continue
+        probe = by_operation.get(operation_name)
         if not probe:
             continue
         payload = probe.get("state", {}).get("payload_template") or probe.get("state_after", {}).get("payload_template")
@@ -309,7 +398,7 @@ def _apply_list_hints(operations: list[dict], observations: list[dict]) -> None:
                 }
             )
 
-        if op["name"] == "member.list":
+        if op.get("name") == "member.list":
             param_names = {p.get("name") for p in op.setdefault("parameters", [])}
             if "q" not in param_names:
                 op["parameters"].append(

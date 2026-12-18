@@ -1,0 +1,94 @@
+{
+  "discovery_run_id": 980190992,
+  "notice": "Sanitized index only; row contents, field values, cookies, credentials, and screenshots are intentionally omitted.",
+  "observations": [
+    {
+      "sequence": 1,
+      "path": "/members",
+      "action_type": "navigate",
+      "action_target": "/members",
+      "ui_surface": "server_html",
+      "list_has_table": true,
+      "list_columns": [
+        "Name",
+        "Email",
+        "Phone",
+        "Status"
+      ],
+      "list_column_keys": [
+        "name",
+        "email",
+        "phone",
+        "status"
+      ],
+      "sampled_row_count": 0,
+      "form_field_names": [],
+      "evidence_available": true
+    },
+    {
+      "sequence": 2,
+      "path": "/class_sessions",
+      "action_type": "navigate",
+      "action_target": "/class_sessions",
+      "ui_surface": "server_html",
+      "list_has_table": true,
+      "list_columns": [
+        "Title",
+        "Starts",
+        "Status",
+        "Enrollment"
+      ],
+      "list_column_keys": [
+        "title",
+        "starts",
+        "status",
+        "enrollment"
+      ],
+      "sampled_row_count": 0,
+      "form_field_names": [],
+      "evidence_available": true
+    },
+    {
+      "sequence": 3,
+      "path": "/memberships",
+      "action_type": "navigate",
+      "action_target": "/memberships",
+      "ui_surface": "server_html",
+      "list_has_table": true,
+      "list_columns": [
+        "Member",
+        "Plan",
+        "Status",
+        "Started"
+      ],
+      "list_column_keys": [
+        "member",
+        "plan",
+        "status",
+        "started"
+      ],
+      "sampled_row_count": 0,
+      "form_field_names": [],
+      "evidence_available": true
+    },
+    {
+      "sequence": 4,
+      "path": "/",
+      "action_type": "navigate",
+      "action_target": "/notification_logs",
+      "ui_surface": "server_html",
+      "list_has_table": true,
+      "list_columns": [
+        "Name",
+        "Status"
+      ],
+      "list_column_keys": [
+        "name",
+        "status"
+      ],
+      "sampled_row_count": 0,
+      "form_field_names": [],
+      "evidence_available": true
+    }
+  ]
+}

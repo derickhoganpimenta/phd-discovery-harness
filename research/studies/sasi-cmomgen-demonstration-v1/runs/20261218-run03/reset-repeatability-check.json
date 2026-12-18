@@ -1,0 +1,13 @@
+{
+  "run_id": "20261218-run03",
+  "verification_run_id": "20261218-run04",
+  "same_target_commit": true,
+  "same_target_tree": true,
+  "same_seeded_state_hashes": true,
+  "state_hash_excludes": [
+    "created_at",
+    "updated_at",
+    "User.password_digest"
+  ],
+  "verification": "passed"
+}

@@ -1,0 +1,64 @@
+{
+  "experiment_id": "sasi-controlled-v1",
+  "status": "superseded_by_sasi-cmomgen-demonstration-v1",
+  "superseded_note": "This earlier factorial/before-after proposal is archived as methodological history. The current study is a descriptive demonstration of an adaptation of published CMOMgen/CMOM-RS concepts through MCP; this archived design does not govern current data collection or reporting.",
+  "confirmatory_collection_enabled": false,
+  "purpose": "Estimate semantic-context, delivery-channel, and interaction effects on generated API fidelity; keep the no-context system baseline as an external reference.",
+  "historical_runs": {
+    "preserve_unchanged": true,
+    "pilot_report": "docs/research/results/phd-pilot-base-comparison-2026-12-16.md",
+    "eligible_for_confirmatory_analysis": false
+  },
+  "factors": {
+    "semantic_content": ["neutral_placebo", "independent_domain_context"],
+    "delivery_channel": ["prompt_text", "mcp"]
+  },
+  "factorial_arms": [
+    {"arm": "B1", "semantic_content": "neutral_placebo", "delivery_channel": "prompt_text"},
+    {"arm": "B2", "semantic_content": "neutral_placebo", "delivery_channel": "mcp"},
+    {"arm": "B3", "semantic_content": "independent_domain_context", "delivery_channel": "prompt_text"},
+    {"arm": "B4", "semantic_content": "independent_domain_context", "delivery_channel": "mcp"}
+  ],
+  "icl_follow_up_arms": [
+    {"arm": "B3-ICL", "parent_arm": "B3", "description": "Same text-delivered independent context plus pattern-filtered training examples and ICL composition."},
+    {"arm": "B4-ICL", "parent_arm": "B4", "description": "Same MCP-delivered independent context plus pattern-filtered training examples and ICL composition."}
+  ],
+  "external_reference_arm": {
+    "arm": "B0",
+    "semantic_content": "none",
+    "delivery_channel": "none",
+    "description": "Existing discovery and API generation without SASI semantic content or SASI MCP access."
+  },
+  "primary_target": {
+    "slug": "phd-pilot-base",
+    "repository_path": "bases/phd-pilot-base",
+    "target_tree_at_design_approval": "473983dc68599eb7b950db6d5e55c209347b0643",
+    "harness_commit_at_design_approval": "7ee389d3ec8eb372c585cc9d30683c27312346d2"
+  },
+  "primary_outcome": "Held-out API workflow execution fidelity after the semantic-context path is connected to inference/synthesis. Semantic alignment exact-match and graph-edit/partial scores are key secondary outcomes. Aggregation, minimum relevant effect, alpha, and power are still to be preregistered after annotator agreement and a separate pilot.",
+  "required_readiness_gates": [
+    "pinned upstream CMOMgen reproduction either completed or explicitly marked incomplete with blockers",
+    "independent domain corpus and sealed test split published with licenses and hashes",
+    "blind double annotation and adjudication complete; agreement reported",
+    "run-isolated deterministic target reset verified",
+    "text and MCP payload parity verified; placebo audited for answer leakage",
+    "end-to-end semantic context path verified to influence the generated artifact",
+    "per-run provenance manifest and sanitized evidence export verified",
+    "API contract and functional validation run against reset targets"
+  ],
+  "analysis_contrasts": {
+    "semantic_content_text": "B3 - B1",
+    "semantic_content_mcp": "B4 - B2",
+    "mcp_channel_placebo": "B2 - B1",
+    "mcp_channel_semantic": "B4 - B3",
+    "interaction": "(B4 - B2) - (B3 - B1)",
+    "overall_enrichment_reference": "B1..B4 versus B0"
+  },
+  "implementation_status": {
+    "semantic_context_path": "implemented_behind_SASI_SEMANTIC_CONTEXT_MODE; retrieval proposals are passed to infer_model as explicitly non-authoritative hypotheses; default remains off",
+    "text_mcp_parity": "shared retrieval functions, common read-only corpus mount, corpus SHA-256 and per-call argument/result hashes",
+    "arm_and_leakage_guard": "B0-B4 mapping enforced; controlled treatment rejects the historical target-derived pilot corpus and filters reference examples to train split",
+    "not_yet_verified": ["end-to-end arm parity", "generated API functional fidelity", "independent corpus provenance and blind annotations", "reset repeatability", "upstream CMOMgen reproduction"]
+  },
+  "collection_blockers": ["independent licensed train/development corpus and neutral placebo must be authored and audited", "independent ground truth must be double annotated and adjudicated", "sample size and analysis thresholds must be preregistered", "reset and API validation require controlled end-to-end verification", "CMOMgen upstream reproduction remains blocked by missing dependencies/assets and license ambiguity"]
+}

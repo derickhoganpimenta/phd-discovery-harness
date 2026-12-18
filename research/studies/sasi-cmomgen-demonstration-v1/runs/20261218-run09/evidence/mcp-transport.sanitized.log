@@ -1,0 +1,74 @@
+semantic-mcp-1  | 2026-12-18T07:15:41.790018542Z Created new transport with session ID: [SESSION_ID]
+semantic-mcp-1  | 2026-12-18T07:15:41.818735584Z INFO:     [CONTAINER_IP]:53060 - "POST /mcp HTTP/1.1" 200 OK
+semantic-mcp-1  | 2026-12-18T07:15:41.829521126Z INFO:     [CONTAINER_IP]:53062 - "GET /mcp HTTP/1.1" 200 OK
+semantic-mcp-1  | 2026-12-18T07:15:41.831112001Z INFO:     [CONTAINER_IP]:53068 - "POST /mcp HTTP/1.1" 202 Accepted
+semantic-mcp-1  | 2026-12-18T07:15:41.833687667Z INFO:     [CONTAINER_IP]:53074 - "POST /mcp HTTP/1.1" 200 OK
+semantic-mcp-1  | 2026-12-18T07:15:41.835730042Z Processing request of type CallToolRequest
+semantic-mcp-1  | 2026-12-18T07:15:41.845923626Z INFO:     [CONTAINER_IP]:53078 - "POST /mcp HTTP/1.1" 200 OK
+semantic-mcp-1  | 2026-12-18T07:15:41.846437334Z Processing request of type ListToolsRequest
+semantic-mcp-1  | 2026-12-18T07:15:41.849972459Z INFO:     [CONTAINER_IP]:53092 - "POST /mcp HTTP/1.1" 200 OK
+semantic-mcp-1  | 2026-12-18T07:15:41.850784209Z Processing request of type CallToolRequest
+semantic-mcp-1  | 2026-12-18T07:15:41.891068209Z INFO:     [CONTAINER_IP]:53094 - "POST /mcp HTTP/1.1" 200 OK
+semantic-mcp-1  | 2026-12-18T07:15:41.891780042Z Processing request of type CallToolRequest
+semantic-mcp-1  | 2026-12-18T07:15:41.897211542Z INFO:     [CONTAINER_IP]:53104 - "POST /mcp HTTP/1.1" 200 OK
+semantic-mcp-1  | 2026-12-18T07:15:41.897834084Z Processing request of type CallToolRequest
+semantic-mcp-1  | 2026-12-18T07:15:41.901512709Z INFO:     [CONTAINER_IP]:53114 - "POST /mcp HTTP/1.1" 200 OK
+semantic-mcp-1  | 2026-12-18T07:15:41.901857209Z Processing request of type CallToolRequest
+semantic-mcp-1  | 2026-12-18T07:15:41.905350959Z INFO:     [CONTAINER_IP]:53126 - "POST /mcp HTTP/1.1" 200 OK
+semantic-mcp-1  | 2026-12-18T07:15:41.905920792Z Processing request of type CallToolRequest
+semantic-mcp-1  | 2026-12-18T07:15:41.916519751Z INFO:     [CONTAINER_IP]:53136 - "POST /mcp HTTP/1.1" 200 OK
+semantic-mcp-1  | 2026-12-18T07:15:41.916992001Z Processing request of type CallToolRequest
+semantic-mcp-1  | 2026-12-18T07:15:41.921312501Z INFO:     [CONTAINER_IP]:53140 - "POST /mcp HTTP/1.1" 200 OK
+semantic-mcp-1  | 2026-12-18T07:15:41.921798584Z Processing request of type CallToolRequest
+semantic-mcp-1  | 2026-12-18T07:15:41.924725043Z INFO:     [CONTAINER_IP]:53144 - "POST /mcp HTTP/1.1" 200 OK
+semantic-mcp-1  | 2026-12-18T07:15:41.925017543Z Processing request of type CallToolRequest
+semantic-mcp-1  | 2026-12-18T07:15:41.928295876Z INFO:     [CONTAINER_IP]:53150 - "POST /mcp HTTP/1.1" 200 OK
+semantic-mcp-1  | 2026-12-18T07:15:41.928649959Z Processing request of type CallToolRequest
+semantic-mcp-1  | 2026-12-18T07:15:41.931619293Z INFO:     [CONTAINER_IP]:53158 - "POST /mcp HTTP/1.1" 200 OK
+semantic-mcp-1  | 2026-12-18T07:15:41.931972001Z Processing request of type CallToolRequest
+semantic-mcp-1  | 2026-12-18T07:15:41.935111293Z INFO:     [CONTAINER_IP]:53162 - "POST /mcp HTTP/1.1" 200 OK
+semantic-mcp-1  | 2026-12-18T07:15:41.935419126Z Processing request of type CallToolRequest
+semantic-mcp-1  | 2026-12-18T07:15:41.938460918Z INFO:     [CONTAINER_IP]:53172 - "POST /mcp HTTP/1.1" 200 OK
+semantic-mcp-1  | 2026-12-18T07:15:41.938843209Z Processing request of type CallToolRequest
+semantic-mcp-1  | 2026-12-18T07:15:41.942315501Z INFO:     [CONTAINER_IP]:53188 - "POST /mcp HTTP/1.1" 200 OK
+semantic-mcp-1  | 2026-12-18T07:15:41.942616543Z Processing request of type CallToolRequest
+semantic-mcp-1  | 2026-12-18T07:15:41.945761918Z INFO:     [CONTAINER_IP]:53202 - "POST /mcp HTTP/1.1" 200 OK
+semantic-mcp-1  | 2026-12-18T07:15:41.946089501Z Processing request of type CallToolRequest
+semantic-mcp-1  | 2026-12-18T07:15:41.949058209Z INFO:     [CONTAINER_IP]:53214 - "POST /mcp HTTP/1.1" 200 OK
+semantic-mcp-1  | 2026-12-18T07:15:41.949389626Z Processing request of type CallToolRequest
+semantic-mcp-1  | 2026-12-18T07:15:41.952273376Z INFO:     [CONTAINER_IP]:53230 - "POST /mcp HTTP/1.1" 200 OK
+semantic-mcp-1  | 2026-12-18T07:15:41.952612834Z Processing request of type CallToolRequest
+semantic-mcp-1  | 2026-12-18T07:15:41.956119959Z INFO:     [CONTAINER_IP]:53234 - "POST /mcp HTTP/1.1" 200 OK
+semantic-mcp-1  | 2026-12-18T07:15:41.956522293Z Processing request of type CallToolRequest
+semantic-mcp-1  | 2026-12-18T07:15:41.959529834Z INFO:     [CONTAINER_IP]:53238 - "POST /mcp HTTP/1.1" 200 OK
+semantic-mcp-1  | 2026-12-18T07:15:41.959821168Z Processing request of type CallToolRequest
+semantic-mcp-1  | 2026-12-18T07:15:41.962388376Z INFO:     [CONTAINER_IP]:53246 - "POST /mcp HTTP/1.1" 200 OK
+semantic-mcp-1  | 2026-12-18T07:15:41.962655418Z Processing request of type CallToolRequest
+semantic-mcp-1  | 2026-12-18T07:15:41.965163084Z INFO:     [CONTAINER_IP]:53256 - "POST /mcp HTTP/1.1" 200 OK
+semantic-mcp-1  | 2026-12-18T07:15:41.965427834Z Processing request of type CallToolRequest
+semantic-mcp-1  | 2026-12-18T07:15:41.974785043Z INFO:     [CONTAINER_IP]:53264 - "POST /mcp HTTP/1.1" 200 OK
+semantic-mcp-1  | 2026-12-18T07:15:41.975174918Z Processing request of type CallToolRequest
+semantic-mcp-1  | 2026-12-18T07:15:41.978309084Z INFO:     [CONTAINER_IP]:53276 - "POST /mcp HTTP/1.1" 200 OK
+semantic-mcp-1  | 2026-12-18T07:15:41.978594209Z Processing request of type CallToolRequest
+semantic-mcp-1  | 2026-12-18T07:15:41.981020168Z INFO:     [CONTAINER_IP]:53284 - "POST /mcp HTTP/1.1" 200 OK
+semantic-mcp-1  | 2026-12-18T07:15:41.981258876Z Processing request of type CallToolRequest
+semantic-mcp-1  | 2026-12-18T07:15:41.983661584Z INFO:     [CONTAINER_IP]:53286 - "POST /mcp HTTP/1.1" 200 OK
+semantic-mcp-1  | 2026-12-18T07:15:41.983976709Z Processing request of type CallToolRequest
+semantic-mcp-1  | 2026-12-18T07:15:41.986540084Z INFO:     [CONTAINER_IP]:53302 - "POST /mcp HTTP/1.1" 200 OK
+semantic-mcp-1  | 2026-12-18T07:15:41.986802626Z Processing request of type CallToolRequest
+semantic-mcp-1  | 2026-12-18T07:15:41.989554459Z INFO:     [CONTAINER_IP]:53308 - "POST /mcp HTTP/1.1" 200 OK
+semantic-mcp-1  | 2026-12-18T07:15:41.989834126Z Processing request of type CallToolRequest
+semantic-mcp-1  | 2026-12-18T07:15:41.992470126Z INFO:     [CONTAINER_IP]:53324 - "POST /mcp HTTP/1.1" 200 OK
+semantic-mcp-1  | 2026-12-18T07:15:41.992782626Z Processing request of type CallToolRequest
+semantic-mcp-1  | 2026-12-18T07:15:41.995158709Z Terminating session: [SESSION_ID]
+semantic-mcp-1  | 2026-12-18T07:15:41.995322834Z INFO:     [CONTAINER_IP]:53340 - "DELETE /mcp HTTP/1.1" 200 OK
+semantic-mcp-1  | 2026-12-18T07:15:42.002236418Z Error in standalone SSE writer
+semantic-mcp-1  | 2026-12-18T07:15:42.002262418Z Traceback (most recent call last):
+semantic-mcp-1  | 2026-12-18T07:15:42.002266376Z   File "/usr/local/lib/python3.12/site-packages/mcp/server/streamable_http.py", line 765, in standalone_sse_writer
+semantic-mcp-1  | 2026-12-18T07:15:42.002267918Z     async for event_message in standalone_stream_reader:
+semantic-mcp-1  | 2026-12-18T07:15:42.002268751Z   File "/usr/local/lib/python3.12/site-packages/anyio/abc/_streams.py", line 37, in __anext__
+semantic-mcp-1  | 2026-12-18T07:15:42.002269834Z     return await self.receive()
+semantic-mcp-1  | 2026-12-18T07:15:42.002270626Z            ^^^^^^^^^^^^^^^^^^^^
+semantic-mcp-1  | 2026-12-18T07:15:42.002271376Z   File "/usr/local/lib/python3.12/site-packages/anyio/streams/memory.py", line 141, in receive
+semantic-mcp-1  | 2026-12-18T07:15:42.002272043Z     raise ClosedResourceError from None
+semantic-mcp-1  | 2026-12-18T07:15:42.002272751Z anyio.ClosedResourceError

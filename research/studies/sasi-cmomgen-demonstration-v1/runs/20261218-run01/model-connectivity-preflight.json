@@ -1,0 +1,9 @@
+{
+  "checked_at_utc": "2026-12-18T06:34:50.865356+00:00",
+  "provider": "openai",
+  "model": "gpt-4o-mini",
+  "api_key_configured": true,
+  "status": "succeeded",
+  "response_id": "chatcmpl-EwLqMC8rH02AprsdlXFw0vFiHSK4A",
+  "returned_model": "gpt-4o-mini-2024-07-18"
+}

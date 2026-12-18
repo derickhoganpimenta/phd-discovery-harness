@@ -1,4 +1,8 @@
-# Proposta experimental SASI: CMOMgen × MCP
+# Proposta experimental SASI: CMOMgen × MCP (versão anterior, supersedida)
+
+> **Arquivo de desenho anterior.** Este documento regista uma proposta experimental precedente e não define o protocolo empírico atual. O estudo vigente é uma demonstração descritiva da aplicação adaptada de conceitos CMOMgen/CMOM-RS através de MCP, sem comparação antes/depois nem alegações causais. Consultar o [plano do estudo demonstrativo](cmomgen-demonstration-study.md) e o [relatório dos resultados](results/cmomgen-mcp-demonstration-phd-pilot-base-2026-12-18.md). A proposta de avaliação controlada permanece arquivada em [controlled-evaluation-plan.md](controlled-evaluation-plan.md); os resultados históricos de 16/12 permanecem preservados.
+
+As secções comparativas abaixo são arquivo da proposta anterior. RQs, hipóteses, braços `off/mcp`, comparação entre runs e alegações de efeito nelas descritas **não são o protocolo vigente**.
 
 **Tese:** *Autonomous API Generation from Authorized Web Systems Using AI-Driven
 Agents* — Doutoramento em Engenharia Informática e de Computadores, Instituto
@@ -6,10 +10,11 @@ Superior Técnico.
 
 ## 1. Objectivo e delimitação
 
-Esta proposta estuda se uma camada de alinhamento semântico inspirada em
-CMOMgen, exposta a agentes através de Model Context Protocol (MCP), melhora a
-geração autónoma de APIs a partir de sistemas Web **expressamente autorizados**.
-Não assume nem relata resultados experimentais.
+Esta documentação apresenta uma demonstração descritiva de uma camada de
+alinhamento semântico baseada em conceitos do CMOMgen, exposta ao agente através
+de Model Context Protocol (MCP), no fluxo de geração de APIs a partir de um
+sistema Web **expressamente autorizado**. Não propõe comparação antes/depois nem
+assume resultados ainda não observados.
 
 O objecto da experiência é o artefacto já existente, não uma avaliação de
 segurança ofensiva ou de engenharia inversa de APIs privadas. A exploração
@@ -17,14 +22,13 @@ continua limitada ao URL autorizado, às credenciais fornecidas pelo proprietár
 às políticas de `allowed_host`, e às mutações temporárias já sujeitas a
 `allow_temp_record_probing`.
 
-CMOMgen é usado como fundamento metodológico: selecção de classes candidatas
-por cobertura lexical 1:n, recuperação de exemplos por padrão e composição
-guiada por contexto. O tratamento está a ser adaptado dos conceitos publicados
-ao vocabulário de APIs e ao contrato MCP. O código de referência opera sobre
-ontologias OWL biomédicas e não consome OperationalModel/OpenAPI; por isso, o
-harness implementa o passo lexical descrito no artigo, sem incorporar código
-terceiro sem licença identificada. Versões do artigo, corpus e configuração são
-fixadas por run.
+O desenho considera componentes metodológicos publicados no CMOMgen/CMOM-RS:
+seleção de conjuntos de classes candidatas, recuperação de padrões e composição
+guiada por exemplos. A adaptação aplica estes conceitos a entidades e operações
+de APIs e expõe a recuperação através de MCP. A implementação upstream opera
+sobre ontologias OWL biomédicas e não consome OperationalModel/OpenAPI; o
+harness mantém uma implementação adaptada, sem incorporar código upstream. As
+versões da publicação, do corpus e da configuração devem ser registadas por run.
 
 ## 2. Arquitectura observada
 
@@ -34,7 +38,9 @@ O harness implementa hoje a seguinte cadeia:
 Target Web autorizado
   -> Playwright + adaptadores UI + captura de rede
   -> Observations v2/evidência
-  -> infer_model (scripted | heuristic | llm | agent)
+  -> seed OperationalModel para consultas semânticas
+  -> selecção/recuperação CMOMgen-based via MCP (opcional)
+  -> infer_model (scripted | heuristic | llm | agent) com contexto recuperado
   -> OperationalModel JSON
   -> OpenAPI 3.1 + runtime manifest
   -> gateway FastAPI browser-backed
@@ -50,16 +56,17 @@ Os pontos concretos são:
 | Inferência | `inference/model_builder.py` e `explorer/agent_loop.py` | Baseline e consumidor dos novos contextos/ferramentas MCP. |
 | Modelo | `operational_models.model_json`, `schemas/operational_model.json` | Fonte para alinhamento e para síntese; deve preservar versão e proveniência. |
 | Síntese/execução | `synthesis/openapi_builder.py`, gateway FastAPI | Mantém a compatibilidade OpenAPI e mede executabilidade sem mudar o comportamento actual. |
-| Avaliação | `EvaluationService`, ground truth versionado | Mede fidelidade A–D e deve receber métricas de alinhamento separadas. |
-| Alinhamento experimental | `semantic_alignment/cmomgen_selection.py` e sidecar MCP | Executa cobertura lexical completa CMOM-RS e recuperação de padrões por namespace; composição ICL usa exemplos recuperados se corpus e modelo forem configurados. |
+| Avaliação | `EvaluationService`, referência de revisão e validação funcional | Documenta propostas, evidência, revisão humana e execução da API neste caso. |
+| Alinhamento experimental | `semantic_alignment/cmomgen_selection.py`, `engine.py` e sidecar MCP | Executa cobertura lexical completa CMOM-RS e recuperação de padrões por namespace; composição ICL usa exemplos recuperados se corpus e modelo forem configurados. |
 
 Há uma fronteira natural entre `Observations -> OperationalModel` e
 `OperationalModel -> OpenAPI`: o código já normaliza entidades, operações,
-parâmetros, transições e evidência, mas não conserva uma semântica formal de
-alinhamentos entre eles. O `agent_loop` usa ferramentas locais LiteLLM; ainda
-não há servidor/cliente MCP.
+parâmetros, transições e evidência. O alinhamento experimental é armazenado como
+metadado do modelo operacional; não altera por si só a OpenAPI gerada. O
+`agent_loop` usa ferramentas locais LiteLLM, e `semantic_alignment/engine.py`
+acede ao sidecar SASI através de um cliente MCP.
 
-## 3. Integração proposta, sem alterar o caminho actual
+## 3. Integração e estado do caminho demonstrativo
 
 Foi criado um serviço MCP opcional, isolado e read-only por
 defeito. O worker continua responsável por browser, credenciais, autorização e
@@ -73,7 +80,8 @@ worker/agent --MCP--> mcp-semantic-sidecar
                          |          validate_alignment, explain_provenance
                          `-- artefactos de alinhamento versionados
                                       |
-OperationalModel + alignments -------+--> OpenAPI/manifest actuais
+seed OperationalModel + alignments --+--> contexto de inferência
+                                       -> OperationalModel -> OpenAPI/manifest
 ```
 
 ### Contrato semântico mínimo
@@ -109,11 +117,13 @@ garantia de qualidade nem de segurança.
 
 ### Compatibilidade e rollout
 
-O caminho actual permanece default. A integração é activada por
-`SASI_ALIGNMENT_MODE=mcp`, através do profile `sasi` do Docker Compose. O
-tratamento só acrescenta metadados ao modelo operacional e não altera OpenAPI ou
-manifest. Se MCP falhar, o run conclui pelo caminho actual e regista fallback;
-alinhamentos não adicionam operações automaticamente.
+O caminho actual permanece default. O caminho demonstrativo usa
+`SASI_SEMANTIC_CONTEXT_MODE=mcp` e o profile `sasi`; o modo `off` continua por
+omissão. Neste caminho, as propostas são inseridas como hipóteses no prompt de
+inferência antes da síntese e não são ground truth. Falha de recuperação bloqueia
+o tratamento semântico em vez de ser tratada como uma aplicação bem-sucedida.
+Este caso documentará o fluxo e os artefactos gerados, sem comparar com uma
+condição anterior sem ontologia.
 
 ## 4. Questões, hipóteses e variáveis
 
@@ -226,15 +236,15 @@ ao browser nem a segredos e o corpus é montado read-only.
 
 ### Estado da implementação experimental
 
-O worker aplica a estratégia lexical de CMOM-RS: pré-processa nomes/labels com
-pesos por tipo, selecciona conjuntos 1:n que cobrem todos os tokens de origem
-sem sobreposição, e classifica-os pelo produto dos pesos corrigidos. O sidecar
-MCP também expõe retrieval de exemplos por padrão multiconjunto de namespaces.
-Quando existem exemplos correspondentes e `SASI_COMPOSER_MODEL` está definido,
-o worker fornece classes e exemplos ao modelo para composição ICL; a expressão
-gerada fica limitada aos IDs seleccionados e passa pela validação do contrato.
-Sem exemplos ou sem modelo, o resultado do passo CMOM-RS lexical continua
-disponível como baseline de selecção, com o método registado em cada alinhamento.
+O worker aplica uma adaptação de componentes CMOM-RS: pré-processa rótulos com
+pesos por tipo e seleciona conjuntos 1:n que cobrem os tokens de origem sem
+sobreposição, ordenados pelo produto dos pesos corrigidos. O sidecar MCP expõe
+também a recuperação de padrões por multiconjunto de namespaces. Se houver
+exemplos compatíveis e `SASI_COMPOSER_MODEL` estiver configurado, o worker pode
+fornecer classes e exemplos ao modelo para composição ICL; a expressão gerada é
+limitada aos IDs selecionados e validada pelo contrato. Sem exemplos ou modelo,
+o alinhamento regista propostas lexicais ou casos `unresolved`; estes não são
+tratados como correspondências semânticas aprovadas.
 
 O repositório de CMOMgen fornece a implementação Java/Python e dados biomédicos,
 mas o seu pipeline é centrado em ontologias OWL e não lê OperationalModel ou
@@ -312,6 +322,11 @@ corpus, contagem de chamadas e propostas. Não foram guardadas screenshots desta
 execuções. Como o sidecar não regista nomes e argumentos individuais das
 ferramentas, futuras recolhas devem adicionar logs estruturados por chamada,
 com campos sensíveis removidos, além do snapshot/reset do alvo.
+
+O plano vigente do caso demonstrativo está em
+[`cmomgen-demonstration-study.md`](cmomgen-demonstration-study.md). O plano
+fatorial anterior em [`controlled-evaluation-plan.md`](controlled-evaluation-plan.md)
+fica apenas para consulta histórica e não define o próximo protocolo.
 
 ## Referências de enquadramento
 

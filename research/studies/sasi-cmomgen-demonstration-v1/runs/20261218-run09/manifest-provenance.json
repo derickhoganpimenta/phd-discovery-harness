@@ -1,0 +1,181 @@
+{
+  "study_id": "sasi-cmomgen-demonstration-v1",
+  "run_token": "20261218-run09",
+  "discovery_run_id": 980190992,
+  "status": "completed_descriptive_demonstration",
+  "counts_as_demonstration_result": true,
+  "study_design": "descriptive technical case study; no before/after or causal comparison",
+  "timestamp_utc": {
+    "started": "2026-12-18T07:15:16Z",
+    "completed": "2026-12-18T07:15:46Z"
+  },
+  "harness": {
+    "branch": "codex/sasi-mcp-development",
+    "commit": "7ee389d3ec8eb372c585cc9d30683c27312346d2",
+    "working_tree_dirty": true,
+    "relevant_dirty_diff_sha256": "3b604d97bec064da7e364ae832d9546a1e2c63d6cb0996d535d3095b4c7cfa03"
+  },
+  "target": {
+    "slug": "phd-pilot-base-demo-20261218-run09",
+    "repository": "bases/phd-pilot-base",
+    "repository_commit": "7ee389d3ec8eb372c585cc9d30683c27312346d2",
+    "tree": "473983dc68599eb7b950db6d5e55c209347b0643",
+    "compose_sha256": "0b2dd027d03b5f3194d1a2ff1176923bd273497e2d373cb0b894a6c928905d1d",
+    "url": "http://host.docker.internal:3007",
+    "reset_record": "reset.json",
+    "reset_state_hashes": {
+      "User": {
+        "count": 3,
+        "sha256": "ec80f0ab13ece726b8be6a27b14751baecbd451d22448bb8c8c694fae341ee7c"
+      },
+      "Member": {
+        "count": 10,
+        "sha256": "091f07d77a5769f626b7e7416574b2e4bf3560f449ff9561e87a95aa1810244c"
+      },
+      "MembershipPlan": {
+        "count": 3,
+        "sha256": "42358b702c8812eced1b78a54e7c159c60d8c0eca2265dcf4bfe99d8f7693466"
+      },
+      "Membership": {
+        "count": 8,
+        "sha256": "becbea3646a298e58c907575beafb6b8d33bd1426f326e3dc9f4a0daed9224a0"
+      },
+      "ClassSession": {
+        "count": 9,
+        "sha256": "0f40dcf801152dd2feb74abe5de28df83312269aabfd29a028f1e220b3fb9848"
+      },
+      "Enrollment": {
+        "count": 17,
+        "sha256": "f763a91cf5e283a5f04d242efe0ba1cde788c1696b2732339e6b970daf96c3dd"
+      },
+      "NotificationLog": {
+        "count": 3,
+        "sha256": "8fead2571ccac4c697d4ae81218f7e5b039a0daf6554f34a846eb78e259388c8"
+      }
+    },
+    "exploration_level": 2,
+    "discovery_mode": "agent",
+    "browser": "Chromium",
+    "mutations_allowed": false
+  },
+  "treatment": {
+    "semantic_context_mode": "mcp",
+    "alignment_mode": "off",
+    "mcp_endpoint": "http://semantic-mcp:8000/mcp",
+    "effective_worker_config_verified": true,
+    "corpus": "W3C Organization Ontology ORG",
+    "corpus_version": "1.0.0",
+    "corpus_split": "train",
+    "corpus_sha256": "7e5a42338b19c2433ed1369dfbcdc7419a542639635cc08b6e064eefde3b1305",
+    "icl_enabled": false,
+    "composer_model": null,
+    "icl_examples_used": 0
+  },
+  "llm": {
+    "provider": "OpenAI",
+    "configured_model": "gpt-4o-mini",
+    "temperature": 0,
+    "seed": null,
+    "api_key_value_recorded": false,
+    "api_key_configured_in_worker": true
+  },
+  "semantic_retrieval": {
+    "engine": "cmomgen-lexical-rs-mcp-v1",
+    "status": "completed",
+    "mcp_calls": 28,
+    "transport": "mcp",
+    "corpus_split": "train",
+    "corpus_sha256": "7e5a42338b19c2433ed1369dfbcdc7419a542639635cc08b6e064eefde3b1305",
+    "composer_model": null,
+    "corpus_version": "1.0.0",
+    "retrieval_calls": 28,
+    "source_concepts": 23,
+    "icl_examples_used": 0,
+    "method_components": [
+      "weighted-label-preprocessing",
+      "cmom-rs-lexical-full-coverage-selection",
+      "namespace-pattern-retrieval",
+      "optional-pattern-guided-icl-composition"
+    ],
+    "composition_fallbacks": 0
+  },
+  "alignment_summary": {
+    "source_concepts": 23,
+    "entities": 7,
+    "operations": 16,
+    "proposals": 23,
+    "unresolved": 21,
+    "lexical_candidate_proposals": 2,
+    "semantically_reviewed": 0,
+    "interpretation": "Candidate retrieval output only. Neither the two lexical candidates nor their confidence scores are asserted as correct semantic correspondences."
+  },
+  "generated_api": {
+    "operations": 8,
+    "paths": 9,
+    "openapi_sha256": "a3c673ded00b2a2226d8fff33722c9d16e212cf974d5ad1753bac0a190765a24",
+    "runtime_manifest_sha256": "08fcce2c87f734e2c2c30b7a2f9e5219ae52a7835cc464f933508bff4fd34930"
+  },
+  "functional_validation": {
+    "target_slug": "phd-pilot-base-demo-20261218-run09",
+    "api_base": "http://localhost:5001/phd-pilot-base-demo-20261218-run09",
+    "checks": [
+      {
+        "request": "GET /docs",
+        "status": 200
+      },
+      {
+        "request": "GET /openapi.json",
+        "status": 200
+      },
+      {
+        "request": "POST /v1/session",
+        "status": 200,
+        "token_recorded": false
+      },
+      {
+        "request": "GET /v1/members with target session",
+        "status": 200,
+        "count": 10,
+        "returned": 10
+      }
+    ],
+    "mutating_requests": 0,
+    "personal_data_or_tokens_exported": false
+  },
+  "evidence_files": {
+    "reset": "reset.json",
+    "semantic_proposals": "evidence/semantic-proposals.sanitized.json",
+    "mcp_transport_log": "evidence/mcp-transport.sanitized.log",
+    "worker_log": "evidence/worker-run.sanitized.log",
+    "api_validation": "evidence/api-validation.sanitized.json"
+  },
+  "code_sha256": {
+    "services/agent/agent/inference/model_builder.py": "6f4cd322ea6bc5b80707762fb959716702fed2a170a36c808cd6d961f684ecbc",
+    "services/agent/agent/explorer/agent_loop.py": "340b334a50dadf04562e847699801d0ac8a23d83a812e1189b9f0b2327b12565",
+    "services/agent/agent/explorer/tools.py": "4f49761606f484078719383d39276a8ee3f12d1b934f87578adf8d454dbdc856",
+    "services/agent/agent/semantic_alignment/engine.py": "b6d7133c790e61e1a9c8d359e32faca7ecfbfe6b5871b48748d4442aaf4468a5",
+    "docker-compose.yml": "f60bd0316b8a8019ee84ea64c764187c6270e1f83f34a582c5012988062c2f85",
+    "research/studies/sasi-cmomgen-demonstration-v1/corpus-train.json": "7e5a42338b19c2433ed1369dfbcdc7419a542639635cc08b6e064eefde3b1305",
+    "scripts/research/reset_sasi_demo_target.sh": "3c2e1bba293a31aac4aa8820b0049bb57bef1de9477d307c0747007667f8bc91"
+  },
+  "container_images": {
+    "agent_worker": "sha256:de121c7aebd4cf8fa088032a5ec2801e951f2604838429ddc28d4566ae9f82c4",
+    "semantic_mcp": "sha256:21efe431ccda2da0477dcda2c068cd70b6870ae9ab36789b1331795ca81f5afb"
+  },
+  "limitations": [
+    "One completed run; no repetition or comparison condition.",
+    "Semantic proposals have not undergone expert review and are not ground truth.",
+    "Corpus has ten ORG terms and no approved ICL examples; composition benefits were not evaluated.",
+    "Functional validation covered documentation/OpenAPI, login, and one read-only list endpoint, not all generated operations or workflows.",
+    "The target is a single purposively selected synthetic pilot application."
+  ],
+  "evidence_sha256": {
+    "evidence/api-validation.sanitized.json": "256ee0b0197633460417ae4b1d1fec84a9f2a17d7d3414a9b92aba12ab261a57",
+    "evidence/generated-api.sanitized.json": "20874ff88464eb1b96f6577749987864cc6e1719e5b4367c845f747296898325",
+    "evidence/mcp-transport.sanitized.log": "9f904e489813583193e8dddf7b57e64af0f13d2bc9481aa49b2971c2f915db46",
+    "evidence/observation-evidence-index.sanitized.json": "310c15d76ea5a29e6a671ca1d5e7853478bb3e34311bb02c96ee5478b4162467",
+    "evidence/semantic-proposals.sanitized.json": "1bc09c392637e414b5b14f312898c19e5c2101a4b0adf8d377ca8ce610780ede",
+    "evidence/semantic-review-worksheet.csv": "c69917d877e942e7de6e7a4f38ad833f0eb6350005c01dc085527adf52faf8f4",
+    "evidence/worker-run.sanitized.log": "3c159d808caad69f3bf412e2ff7582f818752d00fda7a07a94a11ea99fbdbf05"
+  }
+}

@@ -1,0 +1,79 @@
+{
+  "study_id": "sasi-cmomgen-demonstration-v1",
+  "status": "run_completed_semantic_review_pending",
+  "study_type": "descriptive_technical_case_study",
+  "protocol_revision_date": "2026-12-18",
+  "before_after_comparison": false,
+  "causal_effect_claims": false,
+  "purpose": "Demonstrate an adaptation of published CMOMgen/CMOM-RS concepts for semantic context retrieval through MCP in the authorized API-generation harness, and document benefits supported by run artifacts and human review.",
+  "historical_pilot": {
+    "report": "docs/research/results/phd-pilot-base-comparison-2026-12-16.md",
+    "preserve_unchanged": true,
+    "use_as_before_condition": false
+  },
+  "method_scope": {
+    "upstream_cmomgen_reproduction": false,
+    "approach": "custom Web/API adaptation operationalizing selected published CMOMgen/CMOM-RS concepts: weighted lexical preprocessing, full-coverage candidate selection, and pattern retrieval; the full upstream CMOMgen pipeline was not reproduced in this run",
+    "mcp_role": "read-only semantic context and retrieval interface"
+  },
+  "primary_target": {
+    "slug": "phd-pilot-base",
+    "repository_path": "bases/phd-pilot-base"
+  },
+  "demonstration_evidence": [
+    "lexical candidate proposals and unresolved cases with corpus provenance",
+    "MCP semantic-context retrieval and recorded application to LLM inference",
+    "generated OpenAPI and runtime manifest",
+    "read-only API functional validation (docs, OpenAPI, session, members list)",
+    "sanitized MCP/worker logs, run manifest, hashes, and reset record",
+    "human semantic review of proposals (pending; not represented as completed evidence)"
+  ],
+  "benefit_claims": [
+    {
+      "claim": "supports expressive 1:n semantic mappings",
+      "evidence_required": "reviewed composed mapping with candidate IDs and source evidence",
+      "causal_comparison_required": false
+    },
+    {
+      "claim": "provides traceability for proposals",
+      "evidence_required": "mapping-to-evidence links, corpus version/hash, and tool-call records",
+      "causal_comparison_required": false
+    },
+    {
+      "claim": "provides a reusable MCP semantic-context boundary",
+      "evidence_required": "read-only sidecar configuration and recorded retrieval exchange",
+      "causal_comparison_required": false
+    },
+    {
+      "claim": "supports generation and validation in the selected target",
+      "evidence_required": "context application record, generated artifacts, and authorized workflow validation",
+      "causal_comparison_required": false
+    }
+  ],
+  "selection_strategy": "purposive capability coverage; not a statistical sample",
+  "analysis": "descriptive counts, reviewed examples, validation outcomes, operational costs, and limitations; no power analysis, factorial contrasts, or before-after claims",
+  "readiness_gates": [
+    "frozen run corpus hash and upstream source extract verified before mount (complete for run09)",
+    "public Schema.org-to-ORG ICL examples reviewed before any ICL run (pending)",
+    "review/reference set kept outside worker and MCP context (satisfied for run09)",
+    "reset and run provenance recorded (complete for run09)",
+    "human semantic review of proposals (pending)",
+    "basic API functional checks recorded; full workflow validation still pending",
+    "evidence sanitized and claims tied to artifacts (complete for run09)"
+  ],
+  "collection_blockers": [
+    "human review and adjudication of the 23 lexical proposals",
+    "review public Schema.org-to-ORG ICL crosswalk candidates before any ICL run",
+    "functional checks for all eight generated operations and selected workflows",
+    "optional repeated reset/run to characterize operational reproducibility"
+  ],
+  "current_run": {
+    "run_token": "20261218-run09",
+    "discovery_run_id": 980190992,
+    "result_report": "docs/research/results/cmomgen-mcp-demonstration-phd-pilot-base-2026-12-18.md",
+    "manifest": "research/studies/sasi-cmomgen-demonstration-v1/runs/20261218-run09/manifest.json",
+    "semantic_review": "pending",
+    "icl_used": false,
+    "before_after_comparison": false
+  }
+}

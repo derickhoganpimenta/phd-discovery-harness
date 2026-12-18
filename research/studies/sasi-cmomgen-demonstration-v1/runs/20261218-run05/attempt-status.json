@@ -1,0 +1,16 @@
+{
+  "run_token": "20261218-run05",
+  "classification": "failed_pre_generation",
+  "counts_as_demonstration_result": false,
+  "stage": "agent_exploration",
+  "failure_summary": "The LLM tool declarations had empty argument schemas, so the agent attempted a path-dependent tool without a path. The fallback then supplied base_url twice and raised a duplicate-keyword error.",
+  "preserved_artifact": "reset.json",
+  "target_seed_reset_hashes": "recorded in reset.json",
+  "remediation": "Tool JSON Schemas are now explicit; dispatch strips model-supplied base_url and max_pages and validates required paths.",
+  "verification": {
+    "python_compileall": "passed",
+    "tool_schema_catalog": "passed",
+    "live_container_retry": "blocked: Docker daemon socket returned permission denied in this session"
+  },
+  "created_at_utc": "2026-12-18"
+}

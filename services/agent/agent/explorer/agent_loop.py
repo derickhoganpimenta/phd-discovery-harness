@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 import logging
+import os
 
 from agent.adapters.registry import get_adapter
 from agent.config_resolver import DiscoveryConfig
@@ -34,21 +35,36 @@ def run_agent_loop(page, run: dict, config: DiscoveryConfig, base_url: str, max_
     try:
         import litellm
 
-        tools = [{"type": "function", "function": {"name": t["name"], "description": t["description"], "parameters": {"type": "object", "properties": {}}}} for t in tool_catalog()]
+        tools = [
+            {
+                "type": "function",
+                "function": {
+                    "name": tool["name"],
+                    "description": tool["description"],
+                    "parameters": tool["parameters"],
+                },
+            }
+            for tool in tool_catalog()
+        ]
         messages = [
             {"role": "system", "content": SYSTEM_PROMPT},
             {"role": "user", "content": json.dumps({"context": run.get("context_prompt"), "base_url": base_url})},
         ]
 
         for step in range(steps):
+            completion_kwargs = {
+                "model": llm.model,
+                "messages": messages,
+                "tools": tools,
+                "tool_choice": "auto",
+                "api_key": llm.api_key,
+                "api_base": llm.api_base,
+                "temperature": 0,
+            }
+            if os.environ.get("SASI_SEED"):
+                completion_kwargs["seed"] = int(os.environ["SASI_SEED"])
             response = litellm.completion(
-                model=llm.model,
-                messages=messages,
-                tools=tools,
-                tool_choice="auto",
-                api_key=llm.api_key,
-                api_base=llm.api_base,
-                temperature=0,
+                **completion_kwargs,
             )
             message = response.choices[0].message
             if not message.tool_calls:
@@ -96,11 +112,21 @@ def _scripted_agent_trace(adapter, page, base_url, config, steps) -> list[dict]:
 
 
 def _dispatch_tool(name, adapter, page, base_url, config, args) -> dict:
+    # The target URL and pagination limit are harness-controlled values. Ignore
+    # model supplied copies so they cannot cause duplicate keywords or redirect
+    # the agent outside the authorized target.
+    args = dict(args)
+    args.pop("base_url", None)
+    args.pop("max_pages", None)
     if name == "navigate":
+        if not args.get("path"):
+            return {"error": "navigate requires path"}
         adapter.navigate_to(page, args["path"], base_url)
         return {"url": page.url, "title": page.title()}
+    if name == "fetch_list_page" and not args.get("path"):
+        return {"error": "fetch_list_page requires path"}
     if name == "screenshot":
         return run_tool("screenshot", adapter, page, **args)
     if name == "extract_form":
-        return run_tool("extract_form", adapter, page, **args)
+        return run_tool("extract_form", adapter, page, base_url=base_url, **args)
     return run_tool(name, adapter, page, base_url=base_url, max_pages=config.max_list_pages, **args)

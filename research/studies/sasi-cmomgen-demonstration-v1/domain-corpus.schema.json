@@ -1,0 +1,47 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.invalid/sasi/demonstration-corpus.v1.schema.json",
+  "title": "Independently sourced SASI demonstration context corpus",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "study_id", "corpus_id", "version", "split", "declared_independent", "sources", "vocabulary", "patterns"],
+  "properties": {
+    "schema_version": {"const": "1.0"},
+    "study_id": {"const": "sasi-cmomgen-demonstration-v1"},
+    "corpus_id": {"type": "string", "minLength": 1},
+    "version": {"type": "string", "minLength": 1},
+    "split": {"enum": ["train", "development"]},
+    "declared_independent": {"const": true},
+    "provenance_review_id": {"type": "string", "minLength": 1},
+    "sources": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/source"}},
+    "vocabulary": {"type": "array", "items": {"$ref": "#/$defs/concept"}},
+    "patterns": {"type": "array", "items": {"$ref": "#/$defs/pattern"}}
+  },
+  "$defs": {
+    "source": {
+      "type": "object", "additionalProperties": false,
+      "required": ["source_id", "citation", "license", "accessed_at", "sha256"],
+      "properties": {"source_id": {"type": "string"}, "citation": {"type": "string"}, "license": {"type": "string"}, "accessed_at": {"type": "string", "format": "date"}, "sha256": {"type": "string", "pattern": "^[a-f0-9]{64}$"}}
+    },
+    "label": {
+      "type": "object", "additionalProperties": false,
+      "required": ["text", "property", "source_id"],
+      "properties": {"text": {"type": "string", "minLength": 1}, "property": {"enum": ["local_name", "label", "exact_synonym", "synonym", "formula"]}, "source_id": {"type": "string", "minLength": 1}}
+    },
+    "concept": {
+      "type": "object", "additionalProperties": false,
+      "required": ["id", "namespace", "kind", "labels", "source_id"],
+      "properties": {"id": {"type": "string", "minLength": 1}, "namespace": {"type": "string", "minLength": 1}, "kind": {"enum": ["entity", "action", "state", "relation", "effect", "parameter"]}, "labels": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/label"}}, "definition": {"type": "string"}, "source_id": {"type": "string", "minLength": 1}}
+    },
+    "expression": {
+      "type": "object", "additionalProperties": false,
+      "required": ["operator", "terms"],
+      "properties": {"operator": {"enum": ["and", "or", "not"]}, "terms": {"type": "array", "minItems": 1, "items": {"oneOf": [{"type": "string"}, {"$ref": "#/$defs/expression"}]}}}
+    },
+    "pattern": {
+      "type": "object", "additionalProperties": false,
+      "required": ["example_id", "split", "namespace_pattern", "expression", "source_id"],
+      "properties": {"example_id": {"type": "string", "minLength": 1}, "split": {"enum": ["train", "development"]}, "namespace_pattern": {"type": "array", "items": {"type": "string", "minLength": 1}}, "expression": {"$ref": "#/$defs/expression"}, "source_id": {"type": "string", "minLength": 1}}
+    }
+  }
+}

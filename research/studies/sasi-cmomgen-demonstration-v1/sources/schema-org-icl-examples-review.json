@@ -1,0 +1,55 @@
+{
+  "study_id": "sasi-cmomgen-demonstration-v1",
+  "status": "review_required_not_for_inference",
+  "source": {
+    "source_id": "schema-org-v30.1",
+    "citation": "Schema.org release 30.1 (2026-09-16), https://schema.org/docs/fullrelease.html",
+    "license": "CC BY-SA 3.0",
+    "license_uri": "https://creativecommons.org/licenses/by-sa/3.0/",
+    "source_extract": "schema-org-v30.1-term-extract.json",
+    "source_extract_sha256": "70802b333cf1698bd9146d239995b16b37ef0ea4bdf94cde64873d25f0e2aa04"
+  },
+  "target_vocabulary": {
+    "source_id": "w3c-org-2014",
+    "citation": "W3C Organization Ontology, https://www.w3.org/TR/vocab-org/",
+    "pinned_commit": "4f7d7b4d497886a6209d31edc6f4869a5d0f1779",
+    "license": "PDDL-1.0"
+  },
+  "examples": [
+    {
+      "example_id": "schema-organization-to-org-organization-candidate",
+      "source_term_id": "https://schema.org/version/30.1/Organization",
+      "source_label": "Organization",
+      "proposed_relation": "equivalent",
+      "namespace_pattern": ["http://www.w3.org/ns/org#"],
+      "target_expression": {"operator": "and", "terms": ["http://www.w3.org/ns/org#Organization"]},
+      "evidence_note": "Both vocabularies describe the general concept of an organization; assess whether their boundaries are equivalent in this alignment context.",
+      "review_status": "pending"
+    },
+    {
+      "example_id": "schema-organization-role-to-org-role-candidate",
+      "source_term_id": "https://schema.org/version/30.1/OrganizationRole",
+      "source_label": "OrganizationRole",
+      "proposed_relation": "subsumed_by",
+      "namespace_pattern": ["http://www.w3.org/ns/org#"],
+      "target_expression": {"operator": "and", "terms": ["http://www.w3.org/ns/org#Role"]},
+      "evidence_note": "Schema.org defines this as a specialized role used within organizations; ORG Role is a broader organizational role concept. Confirm relation direction and scope.",
+      "review_status": "pending"
+    },
+    {
+      "example_id": "schema-memberof-to-org-memberof-candidate",
+      "source_term_id": "https://schema.org/version/30.1/memberOf",
+      "source_label": "memberOf",
+      "proposed_relation": "unresolved",
+      "namespace_pattern": ["http://www.w3.org/ns/org#"],
+      "target_expression": {"operator": "and", "terms": ["http://www.w3.org/ns/org#memberOf"]},
+      "evidence_note": "Labels overlap, but Schema.org permits membership-program semantics while ORG focuses on agent membership in an organization; lexical similarity alone is insufficient.",
+      "review_status": "pending"
+    }
+  ],
+  "review_form": [
+    "For each example, accept, reject, or revise proposed_relation.",
+    "Record a short semantic rationale and reviewer identity/date.",
+    "Only accepted examples may be transformed into training examples; rejected/unresolved examples stay out of ICL context."
+  ]
+}

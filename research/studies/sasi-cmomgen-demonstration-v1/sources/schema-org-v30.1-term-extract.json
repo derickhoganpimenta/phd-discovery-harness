@@ -1,0 +1,25 @@
+{
+  "source": "Schema.org release 30.1",
+  "release_date": "2026-09-16",
+  "release_archive": "https://github.com/schemaorg/schemaorg/tree/main/data/releases/30.1/",
+  "license": "CC BY-SA 3.0",
+  "accessed_at": "2026-12-18",
+  "terms": [
+    {
+      "id": "https://schema.org/version/30.1/Organization",
+      "label": "Organization",
+      "curator_summary": "A type for organizations such as schools, NGOs, corporations, and clubs."
+    },
+    {
+      "id": "https://schema.org/version/30.1/OrganizationRole",
+      "label": "OrganizationRole",
+      "curator_summary": "A role subtype used to describe roles within organizations."
+    },
+    {
+      "id": "https://schema.org/version/30.1/memberOf",
+      "label": "memberOf",
+      "curator_summary": "A property relating a person or organization to an organization or membership program."
+    }
+  ],
+  "notice": "Curated source-term extract, not the full upstream release. Summaries are curator-authored paraphrases; the crosswalks are proposals pending semantic review."
+}

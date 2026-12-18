@@ -1,0 +1,46 @@
+{
+  "run_token": "20261218-run06",
+  "compose_project": "sasi-demo-target-20261218-run06",
+  "target_url": "http://127.0.0.1:3004",
+  "http_port": 3004,
+  "db_port": 5437,
+  "reset_at_utc": "2026-12-18T06:56:36.389692+00:00",
+  "target_repository_commit": "7ee389d3ec8eb372c585cc9d30683c27312346d2",
+  "target_tree": "473983dc68599eb7b950db6d5e55c209347b0643",
+  "target_compose_sha256": "0b2dd027d03b5f3194d1a2ff1176923bd273497e2d373cb0b894a6c928905d1d",
+  "state_hash_excludes": [
+    "created_at",
+    "updated_at",
+    "User.password_digest"
+  ],
+  "seeded_state": {
+    "User": {
+      "count": 3,
+      "sha256": "ec80f0ab13ece726b8be6a27b14751baecbd451d22448bb8c8c694fae341ee7c"
+    },
+    "Member": {
+      "count": 10,
+      "sha256": "091f07d77a5769f626b7e7416574b2e4bf3560f449ff9561e87a95aa1810244c"
+    },
+    "MembershipPlan": {
+      "count": 3,
+      "sha256": "42358b702c8812eced1b78a54e7c159c60d8c0eca2265dcf4bfe99d8f7693466"
+    },
+    "Membership": {
+      "count": 8,
+      "sha256": "becbea3646a298e58c907575beafb6b8d33bd1426f326e3dc9f4a0daed9224a0"
+    },
+    "ClassSession": {
+      "count": 9,
+      "sha256": "0f40dcf801152dd2feb74abe5de28df83312269aabfd29a028f1e220b3fb9848"
+    },
+    "Enrollment": {
+      "count": 17,
+      "sha256": "f763a91cf5e283a5f04d242efe0ba1cde788c1696b2732339e6b970daf96c3dd"
+    },
+    "NotificationLog": {
+      "count": 3,
+      "sha256": "8fead2571ccac4c697d4ae81218f7e5b039a0daf6554f34a846eb78e259388c8"
+    }
+  }
+}

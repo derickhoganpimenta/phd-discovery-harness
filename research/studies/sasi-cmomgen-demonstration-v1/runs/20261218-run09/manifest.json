@@ -1,0 +1,114 @@
+{
+  "schema_version": "1.0",
+  "study_id": "sasi-cmomgen-demonstration-v1",
+  "run_id": "20261218-run09",
+  "started_at_utc": "2026-12-18T07:15:16.764786Z",
+  "finished_at_utc": "2026-12-18T07:15:46.933541Z",
+  "status": "completed",
+  "target": {
+    "slug": "phd-pilot-base-demo-20261218-run09",
+    "repository_commit": "7ee389d3ec8eb372c585cc9d30683c27312346d2",
+    "tree": "473983dc68599eb7b950db6d5e55c209347b0643",
+    "reset_id": "20261218-run09",
+    "initial_state_sha256": "b5c60ae3c7abcb11c8623a044d63e3a76dd52193bdd34c6b58b23f177c9bae2a"
+  },
+  "code": {
+    "harness_commit": "7ee389d3ec8eb372c585cc9d30683c27312346d2",
+    "dirty": true
+  },
+  "environment": {
+    "image_digests": {
+      "agent-worker": "sha256:de121c7aebd4cf8fa088032a5ec2801e951f2604838429ddc28d4566ae9f82c4",
+      "semantic-mcp": "sha256:21efe431ccda2da0477dcda2c068cd70b6870ae9ab36789b1331795ca81f5afb"
+    },
+    "browser": "Chromium (Playwright 1.66.0)",
+    "mcp_protocol_version": "2025-11-25",
+    "python": "3.12 (container image python:3.12-slim)",
+    "ruby": "3.3.7 (target image)"
+  },
+  "model": {
+    "provider": "OpenAI",
+    "model_id": "gpt-4o-mini",
+    "model_revision": null,
+    "temperature": 0,
+    "seed": null,
+    "prompt_sha256": null
+  },
+  "corpus": {
+    "corpus_id": "w3c-org-curated-v1",
+    "version": "1.0.0",
+    "split": "train",
+    "sha256": "7e5a42338b19c2433ed1369dfbcdc7419a542639635cc08b6e064eefde3b1305",
+    "source_ids": [
+      "w3c-org-2014"
+    ],
+    "retrieved_example_ids": []
+  },
+  "outputs": {
+    "evidence/api-validation.sanitized.json": "256ee0b0197633460417ae4b1d1fec84a9f2a17d7d3414a9b92aba12ab261a57",
+    "evidence/generated-api.sanitized.json": "20874ff88464eb1b96f6577749987864cc6e1719e5b4367c845f747296898325",
+    "evidence/mcp-transport.sanitized.log": "9f904e489813583193e8dddf7b57e64af0f13d2bc9481aa49b2971c2f915db46",
+    "evidence/observation-evidence-index.sanitized.json": "310c15d76ea5a29e6a671ca1d5e7853478bb3e34311bb02c96ee5478b4162467",
+    "evidence/semantic-proposals.sanitized.json": "1bc09c392637e414b5b14f312898c19e5c2101a4b0adf8d377ca8ce610780ede",
+    "evidence/semantic-review-worksheet.csv": "c69917d877e942e7de6e7a4f38ad833f0eb6350005c01dc085527adf52faf8f4",
+    "evidence/worker-run.sanitized.log": "3c159d808caad69f3bf412e2ff7582f818752d00fda7a07a94a11ea99fbdbf05",
+    "reset.json": "ac3bae1d3041024923becd9e829032fdcf808c465e3ec25265cbdcdb267f80c3",
+    "manifest-provenance.json": "26be67fbc0ebf232b60805bba180bc054a2ac501a000e499631c6cb62893a95c"
+  },
+  "execution": {
+    "transport": "mcp",
+    "tool_call_count": 28,
+    "tool_call_details_available": false,
+    "tool_calls": [],
+    "duration_seconds": 30.169,
+    "fallbacks": [],
+    "policy_violations": []
+  },
+  "semantic_review": {
+    "reviewer_codes": [],
+    "reviewed_proposal_count": 0,
+    "accepted_count": 0,
+    "rejected_count": 0,
+    "unresolved_count": 21,
+    "pending_review_count": 23,
+    "notes": [
+      "No human semantic review was performed. 21 proposals are algorithmically marked unresolved; all 23 remain pending review. Two lexical candidates are not asserted as correct."
+    ]
+  },
+  "api_validation": {
+    "openapi_valid": true,
+    "openapi_validation_method": "Local structural checks on OpenAPI 3.1 document (info, paths, methods, operation IDs, and success responses); formal OpenAPI schema validator was unavailable.",
+    "workflows_attempted": 1,
+    "workflows_passed": 1,
+    "checks": [
+      {
+        "request": "GET /docs",
+        "status": 200
+      },
+      {
+        "request": "GET /openapi.json",
+        "status": 200,
+        "details": "Structural checks passed."
+      },
+      {
+        "request": "POST /v1/session",
+        "status": 200,
+        "details": "Session token not recorded."
+      },
+      {
+        "request": "GET /v1/members with target session",
+        "status": 200,
+        "details": "10/10 seed records returned; read-only."
+      }
+    ],
+    "failures": []
+  },
+  "sanitization": {
+    "checked": true,
+    "redactions": [
+      "No API key or session token stored.",
+      "MCP logs anonymize session ID and container IP.",
+      "Generated API artifact contains schemas and route metadata only; no target records or credentials."
+    ]
+  }
+}

@@ -1,0 +1,31 @@
+{
+  "schema_version": "1.0",
+  "study_id": "sasi-cmomgen-demonstration-v1",
+  "corpus_id": "w3c-org-curated-candidate",
+  "version": "0.1.0-candidate",
+  "split": "train",
+  "declared_independent": true,
+  "provenance_review_id": "pending-source-snapshot-and-independent-review",
+  "sources": [
+    {
+      "source_id": "w3c-org-2014",
+      "citation": "W3C Organization Ontology, https://www.w3.org/TR/vocab-org/; curated English term extract in sources/org-term-extract.ttl",
+      "license": "PDDL-1.0 (as declared by the upstream ontology); verify attribution and frozen source revision before redistribution",
+      "accessed_at": "2026-12-18",
+      "sha256": "195c30e4c9792fb3c2a6074756f596270a78a04b97b2fbbdf8851146cf6f140d"
+    }
+  ],
+  "vocabulary": [
+    {"id": "http://www.w3.org/ns/org#Organization", "namespace": "http://www.w3.org/ns/org#", "kind": "entity", "labels": [{"text": "Organization", "property": "label", "source_id": "w3c-org-2014"}], "source_id": "w3c-org-2014"},
+    {"id": "http://www.w3.org/ns/org#Membership", "namespace": "http://www.w3.org/ns/org#", "kind": "entity", "labels": [{"text": "Membership", "property": "label", "source_id": "w3c-org-2014"}], "source_id": "w3c-org-2014"},
+    {"id": "http://www.w3.org/ns/org#Role", "namespace": "http://www.w3.org/ns/org#", "kind": "entity", "labels": [{"text": "Role", "property": "label", "source_id": "w3c-org-2014"}], "source_id": "w3c-org-2014"},
+    {"id": "http://www.w3.org/ns/org#memberOf", "namespace": "http://www.w3.org/ns/org#", "kind": "relation", "labels": [{"text": "member of", "property": "label", "source_id": "w3c-org-2014"}], "source_id": "w3c-org-2014"},
+    {"id": "http://www.w3.org/ns/org#hasMember", "namespace": "http://www.w3.org/ns/org#", "kind": "relation", "labels": [{"text": "has member", "property": "label", "source_id": "w3c-org-2014"}], "source_id": "w3c-org-2014"},
+    {"id": "http://www.w3.org/ns/org#member", "namespace": "http://www.w3.org/ns/org#", "kind": "relation", "labels": [{"text": "member", "property": "label", "source_id": "w3c-org-2014"}], "source_id": "w3c-org-2014"},
+    {"id": "http://www.w3.org/ns/org#organization", "namespace": "http://www.w3.org/ns/org#", "kind": "relation", "labels": [{"text": "organization", "property": "label", "source_id": "w3c-org-2014"}], "source_id": "w3c-org-2014"},
+    {"id": "http://www.w3.org/ns/org#role", "namespace": "http://www.w3.org/ns/org#", "kind": "relation", "labels": [{"text": "role", "property": "label", "source_id": "w3c-org-2014"}], "source_id": "w3c-org-2014"},
+    {"id": "http://www.w3.org/ns/org#hasMembership", "namespace": "http://www.w3.org/ns/org#", "kind": "relation", "labels": [{"text": "membership", "property": "label", "source_id": "w3c-org-2014"}], "source_id": "w3c-org-2014"},
+    {"id": "http://www.w3.org/ns/org#reportsTo", "namespace": "http://www.w3.org/ns/org#", "kind": "relation", "labels": [{"text": "reports to", "property": "label", "source_id": "w3c-org-2014"}], "source_id": "w3c-org-2014"}
+  ],
+  "patterns": []
+}
